@@ -1,0 +1,81 @@
+// Zero-dependency Node server: REST API + chat + static web UI. Run: node server/server.js
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createAssistant, PRESETS } from '../src/presets.js';
+import { createLLM } from '../src/core/llm.js';
+import { handleApi } from '../src/api.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
+
+export function buildAssistant(env = process.env) {
+  const preset = env.PRESET || 'shop';
+  if (!PRESETS[preset]) throw new Error(`Unknown PRESET "${preset}". Options: ${Object.keys(PRESETS).join(', ')}`);
+  const dataDir = env.PILOT_DATA || path.join(root, 'data');
+  const file = path.join(dataDir, `${preset}.json`);
+  let saved = null;
+  if (fs.existsSync(file)) saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+  let timer = null;
+  const onChange = (data) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      fs.mkdirSync(dataDir, { recursive: true });
+      fs.writeFileSync(file + '.tmp', JSON.stringify(data));
+      fs.renameSync(file + '.tmp', file);
+    }, 300);
+  };
+  const llm = env.LLM_BASE_URL && env.LLM_MODEL ? createLLM({ baseUrl: env.LLM_BASE_URL, model: env.LLM_MODEL, apiKey: env.LLM_API_KEY }) : null;
+  const a = createAssistant(preset, { data: saved, onChange, llm });
+  if (!saved) onChange(a.store.data);
+  return a;
+}
+
+export function createServer(a, { apiKey = process.env.PILOT_API_KEY || '' } = {}) {
+  const sessions = new Map();
+  return http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    const send = (status, body, headers = {}) => {
+      res.writeHead(status, { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type,x-api-key', 'access-control-allow-methods': 'GET,POST,PATCH,OPTIONS', ...headers });
+      res.end(body);
+    };
+    if (req.method === 'OPTIONS') return send(204, '');
+    if (url.pathname.startsWith('/api/')) {
+      const mutating = req.method !== 'GET' && url.pathname !== '/api/chat';
+      if (apiKey && (mutating || url.pathname === '/api/chat') && req.headers['x-api-key'] !== apiKey) {
+        return send(401, JSON.stringify({ error: 'invalid or missing X-API-Key' }), { 'content-type': 'application/json' });
+      }
+      let body = {};
+      if (req.method !== 'GET') {
+        const chunks = [];
+        let size = 0;
+        for await (const c of req) {
+          size += c.length;
+          if (size > 1e6) return send(413, JSON.stringify({ error: 'body too large' }), { 'content-type': 'application/json' });
+          chunks.push(c);
+        }
+        try {
+          body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {};
+        } catch {
+          return send(400, JSON.stringify({ error: 'invalid JSON' }), { 'content-type': 'application/json' });
+        }
+      }
+      const out = await handleApi(a, { method: req.method, path: url.pathname, query: Object.fromEntries(url.searchParams), body, sessions });
+      return send(out.status, JSON.stringify(out.json), { 'content-type': 'application/json' });
+    }
+    // static: /src/* from ../src, everything else from ../web
+    let rel = decodeURIComponent(url.pathname);
+    if (rel === '/') rel = '/index.html';
+    const base = rel.startsWith('/src/') ? root : path.join(root, 'web');
+    const file = path.normalize(path.join(base, rel));
+    if (!file.startsWith(base) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(404, 'Not found', { 'content-type': 'text/plain' });
+    send(200, fs.readFileSync(file), { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
+  });
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const a = buildAssistant();
+  const port = Number(process.env.PORT || 3000);
+  createServer(a).listen(port, () => console.log(`Pilot (${a.config.name}) running on http://localhost:${port}`));
+}

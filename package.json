@@ -1,0 +1,14 @@
+{
+  "name": "pilot-assistant",
+  "version": "1.0.0",
+  "description": "Pilot: a pluggable, bilingual (FR/EN) business assistant framework with ready-made packs for e-commerce & stock, support, appointments and school.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test tests/*.test.js",
+    "build:pages": "node scripts/build-pages.mjs",
+    "cli": "node scripts/cli.mjs"
+  }
+}

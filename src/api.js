@@ -1,0 +1,93 @@
+// Transport-independent REST router. Used by the Node server AND by the in-browser demo,
+// so both behave identically.
+import * as L from './packs/ecommerce/logic.js';
+
+const ok = (json, status = 200) => ({ status, json });
+const err = (status, message) => ({ status, json: { error: message } });
+
+/**
+ * @param {import('./core/engine.js').Assistant} a
+ * @param {{method:string, path:string, query?:object, body?:any, sessions?:Map}} req
+ */
+export async function handleApi(a, { method, path, query = {}, body = {}, sessions = new Map() }) {
+  const store = a.store;
+  const now = a.now();
+  const has = (id) => a.packs.some((p) => p.id === id);
+  const num = (v, d) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
+  try {
+    if (method === 'GET' && path === '/api/meta') return ok({ ...a.describe(), time: now.toISOString() });
+    if (method === 'GET' && path === '/api/health') return ok({ status: 'ok' });
+
+    if (method === 'POST' && path === '/api/chat') {
+      const msg = String(body.message ?? '').slice(0, 2000);
+      if (!msg.trim()) return err(400, 'message is required');
+      const sid = String(body.sessionId || 'default').slice(0, 64);
+      if (!sessions.has(sid)) sessions.set(sid, a.newSession());
+      if (sessions.size > 500) sessions.delete(sessions.keys().next().value);
+      const r = await a.handle(msg, sessions.get(sid));
+      return ok(r);
+    }
+    if (method === 'POST' && path === '/api/faq') {
+      if (!body.q || !body.a) return err(400, 'q and a are required');
+      a.kb.add({ id: `faq.user.${a.kb.docs.length + 1}`, q: body.q, a: body.a, tags: body.tags || [] });
+      return ok({ faqEntries: a.kb.docs.length }, 201);
+    }
+
+    if (!has('ecommerce')) return err(404, 'Not found');
+    let m;
+    if (method === 'GET' && path === '/api/kpis') return ok(L.kpis(store, now));
+    if (method === 'GET' && path === '/api/products')
+      return ok(L.listProducts(store, { q: query.q, category: query.category, lowOnly: query.low === '1' || query.low === 'true', minPrice: query.minPrice ? num(query.minPrice) : undefined, maxPrice: query.maxPrice ? num(query.maxPrice) : undefined, limit: num(query.limit, 100) }));
+    if (method === 'POST' && path === '/api/products') {
+      const b = body;
+      if (!b.sku || !b.name || !(b.price >= 0)) return err(400, 'sku, name and price are required');
+      if (L.getProduct(store, b.sku)) return err(409, 'SKU already exists');
+      return ok(store.insert('products', { sku: b.sku, name: b.name, nameFr: b.nameFr || b.name, category: b.category || 'General', price: b.price, cost: b.cost ?? 0, stock: b.stock ?? 0, reorderPoint: b.reorderPoint ?? 5, minOrderQty: b.minOrderQty ?? 1, supplierId: b.supplierId ?? null, active: true }), 201);
+    }
+    if ((m = path.match(/^\/api\/products\/(\d+)$/))) {
+      const p = store.get('products', Number(m[1]));
+      if (!p) return err(404, 'Product not found');
+      if (method === 'GET') return ok(p);
+      if (method === 'PATCH') {
+        const allowed = ['name', 'nameFr', 'category', 'price', 'cost', 'reorderPoint', 'minOrderQty', 'supplierId', 'active'];
+        const patch = Object.fromEntries(Object.entries(body).filter(([k]) => allowed.includes(k)));
+        return ok(store.update('products', p.id, patch));
+      }
+    }
+    if ((m = path.match(/^\/api\/products\/(\d+)\/adjust$/)) && method === 'POST') {
+      if (!Number.isInteger(body.delta)) return err(400, 'delta (integer) is required');
+      return ok(L.adjustStock(store, Number(m[1]), body.delta, body.reason || 'api adjustment', now));
+    }
+    if ((m = path.match(/^\/api\/products\/(\d+)\/forecast$/)) && method === 'GET') {
+      if (!store.get('products', Number(m[1]))) return err(404, 'Product not found');
+      const f = L.forecast(store, Number(m[1]), Math.min(90, num(query.days, 14)), now);
+      return ok({ ...f, history: f.history.slice(-28) });
+    }
+    if ((m = path.match(/^\/api\/products\/(\d+)\/recommendations$/)) && method === 'GET') return ok(L.recommend(store, Number(m[1])));
+
+    if (method === 'GET' && path === '/api/orders') {
+      let rows = store.col('orders').slice().sort((x, y) => y.createdAt.localeCompare(x.createdAt));
+      if (query.status) rows = rows.filter((o) => o.status === query.status);
+      return ok(rows.slice(0, num(query.limit, 50)).map((o) => L.describeOrder(store, o)));
+    }
+    if (method === 'POST' && path === '/api/orders') return ok(L.describeOrder(store, L.createOrder(store, { customerId: body.customerId ?? null, items: body.items }, now)), 201);
+    if ((m = path.match(/^\/api\/orders\/(\d+)$/)) && method === 'GET') {
+      const o = store.get('orders', Number(m[1]));
+      return o ? ok(L.describeOrder(store, o)) : err(404, 'Order not found');
+    }
+    if ((m = path.match(/^\/api\/orders\/(\d+)\/status$/)) && method === 'POST') return ok(L.describeOrder(store, L.setOrderStatus(store, Number(m[1]), body.status, now)));
+
+    if (method === 'GET' && path === '/api/reorder') return ok(L.reorderSuggestions(store, now));
+    if (method === 'GET' && path === '/api/purchase-orders') return ok(store.col('purchaseOrders').slice().reverse());
+    if (method === 'POST' && path === '/api/purchase-orders') return ok(L.createPurchaseOrder(store, body, now), 201);
+    if ((m = path.match(/^\/api\/purchase-orders\/(\d+)\/receive$/)) && method === 'POST') return ok(L.receivePurchaseOrder(store, Number(m[1]), now));
+
+    if (method === 'GET' && path === '/api/analytics/top') return ok(L.topSellers(store, num(query.days, 30), now, num(query.limit, 10)));
+    if (method === 'GET' && path === '/api/analytics/revenue') return ok(L.revenueByDay(store, Math.min(120, num(query.days, 30)), now));
+    if (method === 'GET' && path === '/api/analytics/dead-stock') return ok(L.deadStock(store, num(query.days, 30), now));
+    if (method === 'GET' && path === '/api/analytics/abc') return ok(L.abcClassification(store, num(query.days, 90), now));
+    return err(404, 'Not found');
+  } catch (e) {
+    return err(400, e.message || 'Bad request');
+  }
+}
