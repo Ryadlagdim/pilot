@@ -29,7 +29,7 @@ Needs Node 18+ (nothing to `npm install`).
 
 ```bash
 git clone https://github.com/Ryadlagdim/pilot && cd pilot
-npm test                     # 82 tests
+npm test                     # 89 tests
 npm start                    # http://localhost:3000  (dashboard + chat + REST API)
 PRESET=clinic npm start      # another business
 npm run cli                  # chat in the terminal

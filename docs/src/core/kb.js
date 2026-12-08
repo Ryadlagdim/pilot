@@ -1,5 +1,8 @@
 // Tiny BM25 knowledge base. Works for FAQs, policies, course info, anything text.
-import { contentTokens, stem } from './text.js';
+import { contentTokens, stem as baseStem } from './text.js';
+
+// light stemmer: shared 6-letter prefix lets "deliver" match "delivery"
+const stem = (t) => (t.length >= 7 ? t.slice(0, 6) : baseStem(t));
 
 export class KnowledgeBase {
   /** entries: [{id?, q:{fr,en}|string, a:{fr,en}|string, tags?:[]}] */

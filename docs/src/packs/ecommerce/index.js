@@ -99,7 +99,7 @@ export const ecommercePack = {
     },
     {
       id: 'ecom.summary',
-      patterns: [[/\b(resume|summary|overview|kpis?|dashboard|bilan|situation|tableau de bord|etat (du|de la) (stock|boutique|magasin)|how.?s (the )?(shop|store|business)|comment (va|vont))\b/, 3]],
+      patterns: [[/(stock|inventory|inventaire) value|valeur (du|de l.) (stock|inventaire)/, 4], [/\b(resume|summary|overview|kpis?|dashboard|bilan|situation|tableau de bord|etat (du|de la) (stock|boutique|magasin)|how.?s (the )?(shop|store|business)|comment (va|vont))\b/, 3]],
       handler: async (ctx) => {
         const k = L.kpis(ctx.store, ctx.now);
         const ch = k.revenueChangePct == null ? '' : ` (${k.revenueChangePct >= 0 ? '+' : ''}${k.revenueChangePct.toFixed(1)}% ${ctx.L('vs previous 30 days', 'vs 30 jours précédents')})`;
@@ -130,7 +130,12 @@ export const ecommercePack = {
       id: 'ecom.reorder',
       patterns: [[/(reappro|restock|re-?order|a commander|que (dois|faut)[- ]?(je|il)|what (should|do) i (order|buy|restock)|purchase suggestion|commander quoi|quoi commander|besoin de commander|suggestions? d.achat)/, 4]],
       handler: async (ctx) => {
-        const rows = L.reorderSuggestions(ctx.store, ctx.now);
+        let rows = L.reorderSuggestions(ctx.store, ctx.now);
+        const one = resolveProduct(ctx);
+        if (one.product) {
+          rows = rows.filter((r) => r.productId === one.product.id);
+          if (!rows.length) return { text: ctx.L(`${pname(ctx, one.product)}: no reorder needed (${one.product.stock} in stock).`, `${pname(ctx, one.product)} : pas de réapprovisionnement nécessaire (${one.product.stock} en stock).`) };
+        }
         if (!rows.length) return { text: ctx.L('No reorder needed right now.', 'Aucun réapprovisionnement nécessaire pour le moment.') };
         const cost = rows.reduce((s, r) => s + r.estCost, 0);
         const crit = rows.filter((r) => r.urgency === 'critical').length;
@@ -197,10 +202,11 @@ export const ecommercePack = {
     },
     {
       id: 'ecom.top',
-      patterns: [[/(best.?sell|top (products|produits|sellers|items|ventes)|meilleures? ventes|plus vendus?|plus populaires?|most (sold|popular)|bestsell)/, 4]],
+      patterns: [[/(best.?sell|\btop \d+\b|\btop (products|produits|sellers|items|ventes)|selling (best|most)|sells? (best|most)|se vendent? (le )?(mieux|plus)|meilleures? ventes|plus vendus?|plus populaires?|most (sold|popular)|bestsell)/, 4]],
       handler: async (ctx) => {
         const per = period(ctx.text);
-        const rows = L.topSellers(ctx.store, per.days, ctx.now, 5);
+        const lim = ctx.norm.match(/\btop (\d+)/);
+        const rows = L.topSellers(ctx.store, per.days, ctx.now, lim ? Math.min(20, Number(lim[1])) : 5);
         return {
           text: ctx.L(`Top sellers over the last ${per.days} days:`, `Meilleures ventes sur les ${per.days} derniers jours :`),
           ...table([ctx.L('Product', 'Produit'), ctx.L('Units', 'Unités'), ctx.L('Revenue', 'CA')], rows.map((r) => [r.name, r.units, money(ctx, r.revenue)])),
@@ -223,7 +229,7 @@ export const ecommercePack = {
     },
     {
       id: 'ecom.dead',
-      patterns: [[/(dormant|dead stock|not selling|ne se vend|invendus?|slow.?mov|stock mort|aucune vente|no sales|rotation lente)/, 4]],
+      patterns: [[/((haven.?t|have not|didn.?t|not|never) (been )?(sold|selling)|pas (ete )?vendus?|n.ont pas ete vendus|dormant|dead stock|not selling|ne se vend|invendus?|slow.?mov|stock mort|aucune vente|no sales|rotation lente)/, 4]],
       handler: async (ctx) => {
         const per = period(ctx.text, { key: '30d', days: 30 });
         const rows = L.deadStock(ctx.store, per.days, ctx.now);
@@ -403,7 +409,8 @@ function statusFromText(n) {
 function setStatusFlow(ctx, id, st) {
   const o = ctx.store.get('orders', id);
   if (!o) return { text: ctx.L(`I cannot find order #${id}.`, `Je ne trouve pas la commande n°${id}.`) };
-  if (o.status === st) return { text: ctx.L(`Order #${id} is already ${st}.`, `La commande n°${id} est déjà ${st}.`) };
+  const sfr = { pending: 'en attente', paid: 'payée', shipped: 'expédiée', delivered: 'livrée', cancelled: 'annulée' };
+  if (o.status === st) return { text: ctx.L(`Order #${id} is already ${st}.`, `La commande n°${id} est déjà ${sfr[st]}.`) };
   try {
     // dry-run validation using the same rules
     const allowed = { pending: ['paid', 'cancelled'], paid: ['shipped', 'cancelled'], shipped: ['delivered'], delivered: [], cancelled: [] }[o.status];

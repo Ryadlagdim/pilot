@@ -44,6 +44,13 @@ const CASES = [
   ['aide', 'ecom.help', 'fr'],
   ['hello', 'support.greet', 'en'],
   ['bonjour', 'support.greet', 'fr'],
+  ['top 5 products last 14 days', 'ecom.top', 'en'],
+  ["what's selling best?", 'ecom.top', 'en'],
+  ["which products haven't sold", 'ecom.dead', 'en'],
+  ['i need to restock the headphones', 'ecom.reorder', 'en'],
+  ['how much is the stock value', 'ecom.summary', 'en'],
+  ['do you deliver in Rabat?', 'faq', 'en'],
+  ['combien coûte la gourde', 'ecom.price', 'fr'],
   ['what is your return policy?', 'faq', 'en'],
   ['quels sont vos horaires ?', 'faq', 'fr'],
 ];
