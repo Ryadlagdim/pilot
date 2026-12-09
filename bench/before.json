@@ -1,0 +1,774 @@
+{
+ "pass": 38,
+ "total": 96,
+ "rows": [
+  {
+   "preset": "shop",
+   "text": "whats runing low",
+   "expected": "ecom.low_stock",
+   "got": "ecommerce.fallback",
+   "ok": false,
+   "reply": "Running Shoes (FS-003): 11 in stock [low], reorder point 13. Selling ~1.0/day, about 11 da"
+  },
+  {
+   "preset": "shop",
+   "text": "anything about to sell out?",
+   "expected": "ecom.low_stock",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "what do I have almost none of",
+   "expected": "ecom.low_stock",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "produits presque epuises",
+   "expected": "ecom.low_stock",
+   "got": "ecom.low_stock",
+   "ok": true,
+   "reply": "6 produits sont au seuil de réapprovisionnement ou en dessous (0 en rupture)."
+  },
+  {
+   "preset": "shop",
+   "text": "il me reste presque rien de quoi",
+   "expected": "ecom.low_stock",
+   "got": "fallback",
+   "ok": false,
+   "reply": "Je n'ai pas compris. Essayez une des suggestions, ou demandez-moi « aide »."
+  },
+  {
+   "preset": "shop",
+   "text": "stok faible",
+   "expected": "ecom.low_stock",
+   "got": "fallback",
+   "ok": false,
+   "reply": "Je n'ai pas compris. Essayez une des suggestions, ou demandez-moi « aide »."
+  },
+  {
+   "preset": "shop",
+   "text": "which items need attention stock wise",
+   "expected": "ecom.low_stock",
+   "got": "ecom.stock",
+   "ok": false,
+   "reply": "Sports Socks 3-pack (FS-006): 60 in stock [ok], reorder point 20. Selling ~1.2/day, about "
+  },
+  {
+   "preset": "shop",
+   "text": "qu'est ce qui manque en rayon",
+   "expected": "ecom.low_stock",
+   "got": "ecom.low_stock",
+   "ok": true,
+   "reply": "6 produits sont au seuil de réapprovisionnement ou en dessous (0 en rupture)."
+  },
+  {
+   "preset": "shop",
+   "text": "what should i buy from suppliers",
+   "expected": "ecom.reorder",
+   "got": "ecom.reorder",
+   "ok": true,
+   "reply": "12 products need a reorder (3 critical). Total estimated cost 16,760 MAD. Quantities cover"
+  },
+  {
+   "preset": "shop",
+   "text": "time to restok?",
+   "expected": "ecom.reorder",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "quoi racheter chez les fournisseurs",
+   "expected": "ecom.reorder",
+   "got": "fallback",
+   "ok": false,
+   "reply": "Je n'ai pas compris. Essayez une des suggestions, ou demandez-moi « aide »."
+  },
+  {
+   "preset": "shop",
+   "text": "do I need to order more stuff",
+   "expected": "ecom.reorder",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "ce qu il faut recommander",
+   "expected": "ecom.reorder",
+   "got": "ecom.recommend",
+   "ok": false,
+   "reply": "Quel produit ? Donnez-moi un nom ou une référence (par exemple EL-001)."
+  },
+  {
+   "preset": "shop",
+   "text": "purchase list pls",
+   "expected": "ecom.reorder",
+   "got": "ecom.search",
+   "ok": false,
+   "reply": "12 product(s):"
+  },
+  {
+   "preset": "shop",
+   "text": "go ahead and raise the supplier orders",
+   "expected": "ecom.create_po",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "fais les bons de commande fournisseur",
+   "expected": "ecom.create_po",
+   "got": "ecom.create_po",
+   "ok": true,
+   "reply": "Je vais créer 4 bon(s) de commande pour 4 produits critiques/urgents, environ 8,160 MAD. R"
+  },
+  {
+   "preset": "shop",
+   "text": "how many wireless mouses will we move next week",
+   "expected": "ecom.forecast",
+   "got": "ecom.forecast",
+   "ok": true,
+   "reply": "Wireless Mouse: expect about 6 units over the next 7 days (~0.8/day). You have 34, roughly"
+  },
+  {
+   "preset": "shop",
+   "text": "previsons les ventes de la souris sans fil",
+   "expected": "ecom.forecast",
+   "got": "ecom.revenue",
+   "ok": false,
+   "reply": "CA 7 derniers jours : 31,298 MAD pour 85 commandes et 176 unités (panier moyen 368.21 MAD)"
+  },
+  {
+   "preset": "shop",
+   "text": "demand outlook for yoga mat",
+   "expected": "ecom.forecast",
+   "got": "ecom.forecast",
+   "ok": true,
+   "reply": "Yoga Mat: expect about 5 units over the next 14 days (~0.3/day). You have 11, roughly 34 d"
+  },
+  {
+   "preset": "shop",
+   "text": "forcast usb-c cable",
+   "expected": "ecom.forecast",
+   "got": "ecommerce.fallback",
+   "ok": false,
+   "reply": "USB-C Cable 1m (EL-003): 89 in stock [ok], reorder point 26. Selling ~2.1/day, about 42 da"
+  },
+  {
+   "preset": "shop",
+   "text": "je vais vendre combien de tapis de yoga ce mois",
+   "expected": "ecom.forecast",
+   "got": "ecom.stock",
+   "ok": false,
+   "reply": "Tapis de yoga (SP-001) : 11 en stock [ok], seuil 4. Ventes ~0.3/jour, environ 34 jours de "
+  },
+  {
+   "preset": "shop",
+   "text": "what is flying off the shelves",
+   "expected": "ecom.top",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "my most popular items",
+   "expected": "ecom.top",
+   "got": "ecom.top",
+   "ok": true,
+   "reply": "Top sellers over the last 30 days:"
+  },
+  {
+   "preset": "shop",
+   "text": "les articles qui marchent le mieux",
+   "expected": "ecom.top",
+   "got": "fallback",
+   "ok": false,
+   "reply": "Je n'ai pas compris. Essayez une des suggestions, ou demandez-moi « aide »."
+  },
+  {
+   "preset": "shop",
+   "text": "best selers this month",
+   "expected": "ecom.top",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "what sells the most",
+   "expected": "ecom.top",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "produits stars du mois",
+   "expected": "ecom.top",
+   "got": "ecom.search",
+   "ok": false,
+   "reply": "12 produit(s) :"
+  },
+  {
+   "preset": "shop",
+   "text": "how much money did we make this week",
+   "expected": "ecom.revenue",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "revnue today",
+   "expected": "ecom.revenue",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "on a gagne combien cette semaine",
+   "expected": "ecom.revenue",
+   "got": "ecom.stock",
+   "ok": false,
+   "reply": "Quel produit ? Donnez-moi un nom ou une référence (par exemple EL-001)."
+  },
+  {
+   "preset": "shop",
+   "text": "how are sales doing",
+   "expected": "ecom.revenue",
+   "got": "ecom.revenue",
+   "ok": true,
+   "reply": "Revenue last 7 days: 31,298 MAD from 85 orders and 176 units (avg basket 368.21 MAD)."
+  },
+  {
+   "preset": "shop",
+   "text": "mes recettes du mois",
+   "expected": "ecom.revenue",
+   "got": "fallback",
+   "ok": false,
+   "reply": "Je n'ai pas compris. Essayez une des suggestions, ou demandez-moi « aide »."
+  },
+  {
+   "preset": "shop",
+   "text": "income last 7 days",
+   "expected": "ecom.revenue",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "what is just sitting on the shelves",
+   "expected": "ecom.dead",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "items nobody buys",
+   "expected": "ecom.dead",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "produits que personne n achete",
+   "expected": "ecom.dead",
+   "got": "ecom.search",
+   "ok": false,
+   "reply": "12 produit(s) :"
+  },
+  {
+   "preset": "shop",
+   "text": "whats not moving",
+   "expected": "ecom.dead",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "deadstock list",
+   "expected": "ecom.dead",
+   "got": "ecom.stock",
+   "ok": false,
+   "reply": "Which product? Give me a name or a SKU (for example EL-001)."
+  },
+  {
+   "preset": "shop",
+   "text": "run an ABC analysis",
+   "expected": "ecom.abc",
+   "got": "ecom.abc",
+   "ok": true,
+   "reply": "ABC analysis (90 days): 20 A-products make 80% of revenue, 10 B, 7 C."
+  },
+  {
+   "preset": "shop",
+   "text": "classification abc des produits",
+   "expected": "ecom.abc",
+   "got": "ecom.abc",
+   "ok": true,
+   "reply": "Analyse ABC (90 jours) : 20 produits A font 80% du CA, 10 B, 7 C."
+  },
+  {
+   "preset": "shop",
+   "text": "what pairs well with the mechanical keyboard",
+   "expected": "ecom.recommend",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "que proposer avec le casque bluetooth",
+   "expected": "ecom.recommend",
+   "got": "fallback",
+   "ok": false,
+   "reply": "Je n'ai pas compris. Essayez une des suggestions, ou demandez-moi « aide »."
+  },
+  {
+   "preset": "shop",
+   "text": "upsell ideas for yoga mat",
+   "expected": "ecom.recommend",
+   "got": "ecommerce.fallback",
+   "ok": false,
+   "reply": "Yoga Mat (SP-001): 11 in stock [ok], reorder point 4. Selling ~0.3/day, about 34 days of c"
+  },
+  {
+   "preset": "shop",
+   "text": "where is my order 1042",
+   "expected": "ecom.order_status",
+   "got": "ecom.order_status",
+   "ok": true,
+   "reply": "Order #1042 is delivered. Customer: Imane Fassi. Placed 2026-09-13, total 898 MAD."
+  },
+  {
+   "preset": "shop",
+   "text": "ou en est la commande n 1030",
+   "expected": "ecom.order_status",
+   "got": "ecom.order_status",
+   "ok": true,
+   "reply": "La commande n°1030 est livrée. Client : Khadija Tazi. Passée le 2026-09-12, total 118 MAD."
+  },
+  {
+   "preset": "shop",
+   "text": "order #1050 status please",
+   "expected": "ecom.order_status",
+   "got": "ecom.order_status",
+   "ok": true,
+   "reply": "Order #1050 is delivered. Customer: Reda Bennani. Placed 2026-09-13, total 138 MAD."
+  },
+  {
+   "preset": "shop",
+   "text": "cmd 1020 ?",
+   "expected": "ecom.order_status",
+   "got": "ecom.order_status",
+   "ok": true,
+   "reply": "Order #1020 is delivered. Customer: Karim Tazi. Placed 2026-09-11, total 29 MAD."
+  },
+  {
+   "preset": "shop",
+   "text": "show me the newest orders",
+   "expected": "ecom.list_orders",
+   "got": "ecom.search",
+   "ok": false,
+   "reply": "12 product(s):"
+  },
+  {
+   "preset": "shop",
+   "text": "commandes a envoyer",
+   "expected": "ecom.list_orders",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "which orders are waiting to be shipped",
+   "expected": "ecom.list_orders",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "how much is the wireless mouse",
+   "expected": "ecom.price",
+   "got": "ecom.price",
+   "ok": true,
+   "reply": "Wireless Mouse: 149 MAD (cost 70 MAD, margin 53%)."
+  },
+  {
+   "preset": "shop",
+   "text": "prix du clavier mecanique",
+   "expected": "ecom.price",
+   "got": "ecom.price",
+   "ok": true,
+   "reply": "Clavier mécanique : 549 MAD (coût 300 MAD, marge 45%)."
+  },
+  {
+   "preset": "shop",
+   "text": "wat does the webcam cost",
+   "expected": "ecom.price",
+   "got": "ecommerce.fallback",
+   "ok": false,
+   "reply": "Webcam HD (EL-007): 8 in stock [ok], reorder point 4. Selling ~0.0/day, about 170 days of "
+  },
+  {
+   "preset": "shop",
+   "text": "ca coute combien le casque bluetooth",
+   "expected": "ecom.price",
+   "got": "ecom.revenue",
+   "ok": false,
+   "reply": "CA 7 derniers jours : 31,298 MAD pour 85 commandes et 176 unités (panier moyen 368.21 MAD)"
+  },
+  {
+   "preset": "shop",
+   "text": "how many wireless mice are left",
+   "expected": "ecom.stock",
+   "got": "ecom.stock",
+   "ok": true,
+   "reply": "Wireless Mouse (EL-001): 34 in stock [ok], reorder point 12. Selling ~0.8/day, about 41 da"
+  },
+  {
+   "preset": "shop",
+   "text": "do we still have yoga mats",
+   "expected": "ecom.stock",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "stok de souris sans fil",
+   "expected": "ecom.stock",
+   "got": "ecommerce.fallback",
+   "ok": false,
+   "reply": "Souris sans fil (EL-001) : 34 en stock [ok], seuil 12. Ventes ~0.8/jour, environ 41 jours "
+  },
+  {
+   "preset": "shop",
+   "text": "il en reste combien des chargeurs 20W",
+   "expected": "ecom.stock",
+   "got": "ecom.stock",
+   "ok": true,
+   "reply": "Lequel voulez-vous dire ?"
+  },
+  {
+   "preset": "shop",
+   "text": "is the webcam available",
+   "expected": "ecom.stock",
+   "got": "ecom.stock",
+   "ok": true,
+   "reply": "Webcam HD (EL-007): 8 in stock [ok], reorder point 4. Selling ~0.0/day, about 170 days of "
+  },
+  {
+   "preset": "shop",
+   "text": "quantite en stock webcam",
+   "expected": "ecom.stock",
+   "got": "ecom.stock",
+   "ok": true,
+   "reply": "Which one do you mean?"
+  },
+  {
+   "preset": "shop",
+   "text": "give me the big picture",
+   "expected": "ecom.summary",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "comment se porte la boutique",
+   "expected": "ecom.summary",
+   "got": "faq",
+   "ok": false,
+   "reply": "Vous pouvez retourner un article non utilisé sous 14 jours avec le ticket. Le remboursemen"
+  },
+  {
+   "preset": "shop",
+   "text": "how is business going",
+   "expected": "ecom.summary",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "what is the total value of my inventory",
+   "expected": "ecom.summary",
+   "got": "ecom.stock",
+   "ok": false,
+   "reply": "Which product? Give me a name or a SKU (for example EL-001)."
+  },
+  {
+   "preset": "shop",
+   "text": "daily briefing",
+   "expected": "ecom.summary",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "anything cheap for under 60",
+   "expected": "ecom.search",
+   "got": "ecom.search",
+   "ok": true,
+   "reply": "7 product(s):"
+  },
+  {
+   "preset": "shop",
+   "text": "produits pas chers moins de 50",
+   "expected": "ecom.search",
+   "got": "ecom.search",
+   "ok": true,
+   "reply": "5 produit(s) :"
+  },
+  {
+   "preset": "shop",
+   "text": "show me electronics",
+   "expected": "ecom.search",
+   "got": "ecom.search",
+   "ok": true,
+   "reply": "8 product(s):"
+  },
+  {
+   "preset": "shop",
+   "text": "what are you able to do",
+   "expected": "ecom.help",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "ca sert a quoi ce bot",
+   "expected": "ecom.help",
+   "got": "ecom.revenue",
+   "ok": false,
+   "reply": "CA 7 derniers jours : 31,298 MAD pour 85 commandes et 176 unités (panier moyen 368.21 MAD)"
+  },
+  {
+   "preset": "shop",
+   "text": "heyyy",
+   "expected": "support.greet",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "bonsoir tout le monde",
+   "expected": "support.greet",
+   "got": "support.greet",
+   "ok": true,
+   "reply": "Bonjour ! Je suis l'assistant de Atlas Shop. Comment puis-je vous aider ?"
+  },
+  {
+   "preset": "shop",
+   "text": "thx a lot",
+   "expected": "support.thanks",
+   "got": "support.thanks",
+   "ok": true,
+   "reply": "You are welcome!"
+  },
+  {
+   "preset": "shop",
+   "text": "merci beaucoup",
+   "expected": "support.thanks",
+   "got": "support.thanks",
+   "ok": true,
+   "reply": "Avec plaisir !"
+  },
+  {
+   "preset": "shop",
+   "text": "i want to speak with a real person",
+   "expected": "support.human",
+   "got": "support.human",
+   "ok": true,
+   "reply": "Okay, I passed this to a person (ticket #1). They will reply during opening hours: Monday "
+  },
+  {
+   "preset": "shop",
+   "text": "je veux parler a quelqu un",
+   "expected": "support.human",
+   "got": "support.human",
+   "ok": true,
+   "reply": "D'accord, je transmets à un conseiller (ticket n°2). Réponse pendant les horaires d'ouvert"
+  },
+  {
+   "preset": "shop",
+   "text": "can i send an item back",
+   "expected": "faq",
+   "got": "faq",
+   "ok": true,
+   "reply": "You can return unused items within 14 days with the receipt. Refunds go back to the origin"
+  },
+  {
+   "preset": "shop",
+   "text": "when do you close on saturday",
+   "expected": "faq",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "do you take visa",
+   "expected": "faq",
+   "got": "faq",
+   "ok": true,
+   "reply": "Delivery takes 2 to 4 business days in Morocco. Shipping is free above 300 MAD."
+  },
+  {
+   "preset": "shop",
+   "text": "how long until my parcel arrives",
+   "expected": "faq",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "shop",
+   "text": "peut on payer a la livraison",
+   "expected": "faq",
+   "got": "fallback",
+   "ok": false,
+   "reply": "Je n'ai pas compris. Essayez une des suggestions, ou demandez-moi « aide »."
+  },
+  {
+   "preset": "shop",
+   "text": "comment vous joindre par telephone",
+   "expected": "faq",
+   "got": "faq",
+   "ok": true,
+   "reply": "Écrivez à contact@example.com ou appelez le +212 5 00 00 00 00."
+  },
+  {
+   "preset": "shop",
+   "text": "quel est le delai de livraison",
+   "expected": "faq",
+   "got": "faq",
+   "ok": true,
+   "reply": "La livraison prend 2 à 4 jours ouvrés au Maroc. Livraison gratuite à partir de 300 MAD."
+  },
+  {
+   "preset": "clinic",
+   "text": "i need to see the doctor tomorrow",
+   "expected": "appt.book",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "clinic",
+   "text": "je voudrais consulter demain matin",
+   "expected": "appt.book",
+   "got": "fallback",
+   "ok": false,
+   "reply": "Je n'ai pas compris. Essayez une des suggestions, ou demandez-moi « aide »."
+  },
+  {
+   "preset": "clinic",
+   "text": "any openings this week",
+   "expected": "appt.availability",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "clinic",
+   "text": "avez vous de la place jeudi",
+   "expected": "appt.availability",
+   "got": "fallback",
+   "ok": false,
+   "reply": "Je n'ai pas compris. Essayez une des suggestions, ou demandez-moi « aide »."
+  },
+  {
+   "preset": "clinic",
+   "text": "when is my next visit",
+   "expected": "appt.mine",
+   "got": "fallback",
+   "ok": false,
+   "reply": "I did not understand that. Try one of the suggestions, or ask me something like \"help\"."
+  },
+  {
+   "preset": "clinic",
+   "text": "je veux annuler ma visite",
+   "expected": "appt.cancel",
+   "got": "fallback",
+   "ok": false,
+   "reply": "Je n'ai pas compris. Essayez une des suggestions, ou demandez-moi « aide »."
+  },
+  {
+   "preset": "clinic",
+   "text": "do you accept cnss",
+   "expected": "faq",
+   "got": "faq",
+   "ok": true,
+   "reply": "Yes, we accept CNSS, CNOPS and most private insurers. Bring your card."
+  },
+  {
+   "preset": "school",
+   "text": "what classes do i have tomorrow",
+   "expected": "school.timetable",
+   "got": "school.timetable",
+   "ok": true,
+   "reply": "Wednesday 2026-12-09:"
+  },
+  {
+   "preset": "school",
+   "text": "mon planning de demain",
+   "expected": "school.timetable",
+   "got": "school.timetable",
+   "ok": true,
+   "reply": "mercredi 2026-12-09 :"
+  },
+  {
+   "preset": "school",
+   "text": "what is due this week",
+   "expected": "school.deadlines",
+   "got": "school.deadlines",
+   "ok": true,
+   "reply": "2026-12-11  TP2 - Exercise 3 (Object-Oriented Programming (Java))"
+  },
+  {
+   "preset": "school",
+   "text": "quels devoirs a rendre",
+   "expected": "school.deadlines",
+   "got": "school.deadlines",
+   "ok": true,
+   "reply": "2026-12-11  TP2 - Exercise 3 (Object-Oriented Programming (Java))"
+  },
+  {
+   "preset": "school",
+   "text": "who is the teacher of databases",
+   "expected": "school.course_info",
+   "got": "school.course_info",
+   "ok": true,
+   "reply": "Databases: Pr. Alami, room A03, Tuesday 10:00-12:00."
+  },
+  {
+   "preset": "school",
+   "text": "dans quelle salle est le cours de maths",
+   "expected": "school.course_info",
+   "got": "school.timetable",
+   "ok": false,
+   "reply": "mardi 2026-12-08 :"
+  }
+ ]
+}

@@ -1,5 +1,6 @@
 // School pack: timetable, assignments, teachers, rooms. Data is plain JSON, easy to replace.
 import { norm, nameMatch, tokenize, isoDate, addDays } from '../core/text.js';
+import { schoolExamples } from './ecommerce/examples.js';
 import { parseDate, dayName } from '../core/when.js';
 
 const COURSES = [
@@ -12,6 +13,7 @@ const COURSES = [
 
 export const schoolPack = {
   id: 'school',
+  examples: schoolExamples,
   name: { en: 'School', fr: 'École' },
   suggestions: {
     en: ['What classes do I have tomorrow?', 'Who teaches databases?', 'Upcoming deadlines', 'Where is the web development class?'],

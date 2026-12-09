@@ -1,5 +1,6 @@
 // E-commerce & inventory pack: natural-language access to stock, orders, forecasts, reorders.
 import { norm, tokenize, nameMatch, numbers, period, fmtMoney, contentTokens, tokenSim } from '../../core/text.js';
+import { ecommerceExamples } from './examples.js';
 import * as L from './logic.js';
 import { seedEcommerce } from './seed.js';
 
@@ -73,6 +74,8 @@ const table = (columns, rows) => ({ table: { columns, rows } });
 
 export const ecommercePack = {
   id: 'ecommerce',
+  examples: ecommerceExamples,
+  vocab: (store) => store.col('products').flatMap((p) => [p.name, p.nameFr || '', p.category]),
   name: { en: 'E-commerce & stock', fr: 'E-commerce & stock' },
   suggestions: {
     en: ['What is low on stock?', 'What should I reorder?', 'Best sellers this month', 'Revenue this week', 'Forecast wireless mouse'],
@@ -215,7 +218,7 @@ export const ecommercePack = {
     },
     {
       id: 'ecom.revenue',
-      patterns: [[/(chiffre d.?affaires|revenue|sales|ventes|\bca\b|turnover|combien (a.t.on|avons.nous|ai.je) (vendu|gagne)|earned|how much (did we|have we) (sell|sold|make|made))/, 3]],
+      patterns: [[/(chiffre d.?affaires|revenue|sales|ventes|\bca\b(?!\s+(?:coute|cout|fait|va|sert|veut|marche|se|depend))|turnover|combien (a.t.on|avons.nous|ai.je) (vendu|gagne)|earned|how much (did we|have we) (sell|sold|make|made))/, 3]],
       handler: async (ctx) => {
         const per = period(ctx.text, { key: 'week', days: 7 });
         const r = L.revenue(ctx.store, per.days, ctx.now, per.offset || 0);

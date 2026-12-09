@@ -61,7 +61,7 @@ test('LLM layer: called only on unknown input, can use read-only tools, never mu
   const known = await a.handle('stock of yoga mat', s);
   assert.equal(known.intent, 'ecom.stock');
   assert.equal(calls.length, 0, 'LLM must not be called for known intents');
-  const r = await a.handle('so how are things going overall, boss?', s);
+  const r = await a.handle('explain the history of the roman empire to me', s);
   assert.equal(r.intent, 'llm');
   assert.match(r.text, /Business is going well/);
   const tools = calls[0].tools[0].function.parameters.properties.intent.enum;
