@@ -127,7 +127,7 @@ async function send(text) {
     if (r.lang && r.lang !== lang) setLang(r.lang, false);
     const bits = [];
     if (r.intent && r.intent !== 'fallback') bits.push(r.intent);
-    if (r.via) bits.push(r.via === 'ai' || /model/.test(r.via) ? 'local-model' : r.via);
+    if (r.via && r.via !== r.intent) bits.push(r.via === 'ai' || /model/.test(r.via) ? 'local-model' : r.via);
     if (r.fixes?.length) bits.push((lang === 'fr' ? 'corrigé : ' : 'fixed: ') + r.fixes.map((f) => (Array.isArray(f) ? f.join('→') : f.from ? `${f.from}→${f.to}` : f)).join(', '));
     addMsg('b', r.text, { table: r.table, chart: r.chart, meta: bits.join(' · '), turn: r.turn });
     setChips(r.suggestions);

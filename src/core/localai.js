@@ -28,16 +28,20 @@ export function createLocalAI({ generate, name = 'local-model', maxRouteTokens =
     stats: { calls: 0, routed: 0, answered: 0, dropped: 0, errors: 0 },
     generate,
 
-    async assist(ctx, assistant) {
+    async assist(ctx, assistant, cands) {
       if (!ai.enabled) return null;
-      const routed = await ai.route(ctx, assistant);
+      const routed = await ai.route(ctx, assistant, cands);
       if (routed) return routed;
       return ai.answer(ctx, assistant);
     },
 
     /** Understand: which known (read-only) request is this? Run it on real data. */
-    async route(ctx, assistant) {
-      const options = assistant.intents.filter((i) => !NEVER_BY_MODEL.test(i.id) && assistant.label(i.id, 'en')).map((i) => ({ id: i.id, label: assistant.label(i.id, 'en') }));
+    async route(ctx, assistant, cands) {
+      // A 0.4B model is a poor classifier over dozens of options (it tends to pick option 1). So it only chooses
+      // among the few intents the similarity engine already finds plausible, and it can say "none".
+      const loose = (assistant.nlu?.rank?.(ctx.text) || []).filter((x) => x.sim > 0.05).map((x) => x.intent);
+      const pool = [...new Set([...(Array.isArray(cands) ? cands.filter((c) => c.s > 0.5).map((c) => c.it.id) : []), ...loose])].slice(0, 5);
+      const options = pool.filter((id) => !NEVER_BY_MODEL.test(id) && assistant.label(id, 'en')).map((id) => ({ id, label: assistant.label(id, 'en') }));
       if (!options.length) return null;
       const messages = [
         { role: 'system', content: 'You match a customer message to one request type. Reply with ONLY the number of the best matching option, or 0 if none match. The message may be in French or English.' },
@@ -58,7 +62,7 @@ export function createLocalAI({ generate, name = 'local-model', maxRouteTokens =
       const r = it && (await it.handler(ctx));
       if (!r || r.confirm) return null;
       ai.stats.routed++;
-      return { intent: it.id, via: 'local-model', confidence: 0.5, aiPick: options[k - 1].label, ...r };
+      return { intent: it.id, via: 'local-model', confidence: 0.5, aiPick: options[k - 1].label, ...r, text: `(${ctx.lang === 'fr' ? 'Je pense que vous demandez' : 'My guess is you are asking'}: ${options[k - 1].label})\n${r.text}` };
     },
 
     /** Explain: plain-language answer from the knowledge base only. Never for stock/order/price questions. */
