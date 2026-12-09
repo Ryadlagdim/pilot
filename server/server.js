@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { createAssistant, PRESETS } from '../src/presets.js';
 import { createLLM } from '../src/core/llm.js';
 import { handleApi } from '../src/api.js';
+import { localAIFromEnv } from '../src/core/localai.js';
+import { Memory } from '../src/core/memory.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -26,8 +28,21 @@ export function buildAssistant(env = process.env) {
       fs.renameSync(file + '.tmp', file);
     }, 300);
   };
+  // what Pilot learned lives in its own file, separate from the business data
+  const memFile = path.join(dataDir, `${preset}.memory.json`);
+  let memData = null;
+  if (fs.existsSync(memFile)) memData = JSON.parse(fs.readFileSync(memFile, 'utf8'));
+  let memTimer = null;
+  const memory = new Memory(memData, (d) => {
+    clearTimeout(memTimer);
+    memTimer = setTimeout(() => {
+      fs.mkdirSync(dataDir, { recursive: true });
+      fs.writeFileSync(memFile + '.tmp', JSON.stringify(d));
+      fs.renameSync(memFile + '.tmp', memFile);
+    }, 300);
+  });
   const llm = env.LLM_BASE_URL && env.LLM_MODEL ? createLLM({ baseUrl: env.LLM_BASE_URL, model: env.LLM_MODEL, apiKey: env.LLM_API_KEY }) : null;
-  const a = createAssistant(preset, { data: saved, onChange, llm });
+  const a = createAssistant(preset, { data: saved, onChange, llm, memory, ai: localAIFromEnv(env) });
   if (!saved) onChange(a.store.data);
   return a;
 }
@@ -37,7 +52,7 @@ export function createServer(a, { apiKey = process.env.PILOT_API_KEY || '' } = {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const send = (status, body, headers = {}) => {
-      res.writeHead(status, { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type,x-api-key', 'access-control-allow-methods': 'GET,POST,PATCH,OPTIONS', ...headers });
+      res.writeHead(status, { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type,x-api-key', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', ...headers });
       res.end(body);
     };
     if (req.method === 'OPTIONS') return send(204, '');

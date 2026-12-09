@@ -111,6 +111,13 @@ export class Assistant {
     return this.packs.map((p) => (p.vocab ? p.vocab(this.store).length : 0)).join(',');
   }
 
+  /** Does the text mention a product/entity of the business data? (used to keep the model away from data questions) */
+  mentionsEntity(text) {
+    const toks = new Set(tokenize(text));
+    for (const t of this.nlu?.mask || []) if (toks.has(t)) return true;
+    return false;
+  }
+
   /** Example phrase shown on buttons for an intent, in the user's language. */
   label(intentId, lang) {
     return this.labels.get(`${intentId}:${lang}`) || this.labels.get(`${intentId}:en`) || null;
