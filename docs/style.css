@@ -36,3 +36,7 @@ canvas{width:100%;height:150px;display:block}
 .note{color:var(--mute);font-size:13px}
 .form-grid{display:grid;gap:8px;max-width:520px}.form-grid input,.form-grid textarea{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
 pre{background:var(--bg);padding:10px;border-radius:8px;overflow:auto;font-size:12px}
+
+.fbrow{margin-top:4px;display:flex;gap:4px}.fb{padding:0 6px;font-size:12px;border-radius:8px;background:var(--card);opacity:.7}.fb.on{opacity:1;border-color:var(--pri)}.fb:disabled:not(.on){opacity:.3}
+.warn{background:#fff1dc;color:#8a5200;padding:8px 10px;border-radius:8px;font-size:13px}
+progress{width:100%;height:10px}

@@ -9,23 +9,23 @@ export const norm = (s) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const STOP = new Set(
+export const STOP = new Set(
   ('le la les un une des de du d l et ou en au aux a ce cet cette ces mon ma mes ton ta tes son sa ses je tu il elle on nous vous ils ' +
     'est sont y qui que quoi dans sur pour par avec sans il ya the an of to in on at is are do does did we you i me my our your it its ' +
-    'and or for with what which how many much please svp stp s t quel quelle quels quelles combien est-ce').split(/\s+/)
+    'and or for with what which how many much please svp stp s t quel quelle quels quelles combien est-ce there any some here now just all have has had be been am was were will would could should can may might').split(/\s+/)
 );
 
 export const tokenize = (s) => norm(s).split(/[^a-z0-9\u0600-\u06ff]+/).filter(Boolean);
 export const contentTokens = (s) => tokenize(s).filter((t) => !STOP.has(t) && t.length > 1);
 export const stem = (t) => (t.length > 3 ? t.replace(/(s|x)$/, '') : t);
 
-const FR_WORDS = new Set(
+export const FR_WORDS = new Set(
   ('le la les des une du de est sont quel quelle combien avons nous vous je ai ont pas pour avec dans sur mon ma mes commande stock ' +
     'bonjour salut merci cherche montre aide ajoute retire rupture prevision chiffre affaires ventes produits produit quand comment ' +
     'oui non ou ce cette aujourd hui semaine mois demain rendez heure horaires heures ouvert livraison retour rembourser puis peux ' +
     'veux voudrais besoin dormant attente boutique bilan meilleures meilleur cette bas faible tapis souris casque clavier prix cout tarif expediee livree payee annule annulee reste combien qu est ce').split(/\s+/)
 );
-const EN_WORDS = new Set(
+export const EN_WORDS = new Set(
   ('the is are what how many do does we you have has my our order stock hello hi thanks thank search show help add remove forecast ' +
     'revenue sales products product when where yes no today week month tomorrow appointment time hours open delivery return refund ' +
     'can could want would need please').split(/\s+/)

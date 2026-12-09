@@ -1,5 +1,6 @@
 // Appointments pack: availability, booking, cancelling. Works for clinics, salons, garages, tutors...
 import { norm, isoDate, addDays, rng } from '../core/text.js';
+import { appointmentExamples } from './ecommerce/examples.js';
 import { parseDate, parseTime, dayName } from '../core/when.js';
 
 function slotsFor(store, date, cfg) {
@@ -20,6 +21,7 @@ export function makeAppointmentsPack(cfg = {}) {
   const withNow = (ctx) => ({ ...c, _today: isoDate(ctx.now), _nowTime: `${String(ctx.now.getUTCHours()).padStart(2, '0')}:${String(ctx.now.getUTCMinutes()).padStart(2, '0')}` });
   return {
     id: 'appointments',
+    examples: appointmentExamples,
     name: { en: 'Appointments', fr: 'Rendez-vous' },
     suggestions: {
       en: ['Which slots are free tomorrow?', 'Book tomorrow at 10:00 for Sara', 'My appointments', 'Cancel appointment 2'],

@@ -16,6 +16,8 @@ export async function handleApi(a, { method, path, query = {}, body = {}, sessio
   const num = (v, d) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
   try {
     if (method === 'GET' && path === '/api/meta') return ok({ ...a.describe(), time: now.toISOString() });
+    if (method === 'GET' && path === '/api/ai') return ok(a.ai ? { enabled: !!a.ai.enabled, name: a.ai.name, stats: a.ai.stats } : { enabled: false });
+    if (method === 'POST' && path === '/api/forget') return ok({ forgotten: a.forget(String(body.target || '')) });
     if (method === 'GET' && path === '/api/health') return ok({ status: 'ok' });
 
     if (method === 'POST' && path === '/api/chat') {
@@ -26,6 +28,33 @@ export async function handleApi(a, { method, path, query = {}, body = {}, sessio
       if (sessions.size > 500) sessions.delete(sessions.keys().next().value);
       const r = await a.handle(msg, sessions.get(sid));
       return ok(r);
+    }
+    if (method === 'POST' && path === '/api/feedback') {
+      const sess = sessions.get(String(body.sessionId || 'default'));
+      if (!sess) return err(404, 'unknown session');
+      if (![1, -1].includes(Number(body.rating))) return err(400, 'rating must be 1 or -1');
+      return ok(a.feedback({ session: sess, turn: Number(body.turn), rating: Number(body.rating) }));
+    }
+    if (method === 'POST' && path === '/api/teach') {
+      if (!body.q || !body.a) return err(400, 'q and a are required');
+      const t = a.memory.addTaught(String(body.q), String(body.a), body.lang);
+      a.reindex();
+      return ok(t, 201);
+    }
+    if (method === 'GET' && path === '/api/memory') {
+      const d = a.memory.data;
+      return ok({ summary: a.memory.summary(), taught: d.taught, aliases: d.aliases, facts: d.facts, notes: d.notes, examples: d.examples.slice(-100), negatives: d.negatives.slice(-50), log: d.log.slice(-30) });
+    }
+    if (method === 'GET' && path === '/api/memory/export') return ok(a.memory.export());
+    if (method === 'POST' && path === '/api/memory/import') {
+      const summary = a.memory.import(body.data ?? body, { merge: body.merge !== false });
+      a.reindex();
+      return ok(summary);
+    }
+    if (method === 'DELETE' && path === '/api/memory') {
+      a.memory.clear();
+      a.reindex();
+      return ok({ cleared: true });
     }
     if (method === 'POST' && path === '/api/faq') {
       if (!body.q || !body.a) return err(400, 'q and a are required');

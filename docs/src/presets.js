@@ -57,12 +57,12 @@ export const PRESETS = {
 };
 
 /** Build an assistant from a preset name or a custom {config, packs}. */
-export function createAssistant(presetOrConfig = 'shop', { now = new Date(), clock, llm = null, data = null, onChange = null } = {}) {
+export function createAssistant(presetOrConfig = 'shop', { now = new Date(), clock, llm = null, data = null, onChange = null, memory = null, ai = null } = {}) {
   const preset = typeof presetOrConfig === 'string' ? PRESETS[presetOrConfig] : presetOrConfig;
   if (!preset) throw new Error(`Unknown preset ${presetOrConfig}`);
   const packs = typeof preset.packs === 'function' ? preset.packs() : preset.packs;
   const store = new Store(data || {}, onChange);
   if (!data) for (const p of packs) if (p.seed) p.seed(store, now);
-  const a = new Assistant({ config: preset.config, packs, store, clock: clock || (() => new Date()), llm });
+  const a = new Assistant({ config: preset.config, packs, store, clock: clock || (() => new Date()), llm, memory, ai });
   return a;
 }

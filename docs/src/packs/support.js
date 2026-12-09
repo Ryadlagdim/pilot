@@ -1,8 +1,10 @@
 // Customer-support pack: FAQ answers (from the knowledge base), tickets, human hand-off.
 import { norm } from '../core/text.js';
+import { supportExamples } from './ecommerce/examples.js';
 
 export const supportPack = {
   id: 'support',
+  examples: supportExamples,
   name: { en: 'Customer support', fr: 'Support client' },
   suggestions: {
     en: ['What are your opening hours?', 'How do I return an item?', 'Open a ticket: my package is damaged', 'Ticket 3', 'Talk to a human'],
@@ -83,7 +85,7 @@ export const supportPack = {
       id: 'support.greet',
       patterns: [[/^(bonjour|salut|hello|hi|hey|coucou|bonsoir|salam|slm|good (morning|evening))\b/, 3]],
       handler: async (ctx) => ({
-        text: ctx.L(`Hello! I am the assistant of ${ctx.config.name}. How can I help?`, `Bonjour ! Je suis l'assistant de ${ctx.config.name}. Comment puis-je vous aider ?`),
+        text: ctx.L(`Hello${ctx.fact('name') ? ' ' + ctx.fact('name') : ''}! I am the assistant of ${ctx.config.name}. How can I help?`, `Bonjour${ctx.fact('name') ? ' ' + ctx.fact('name') : ''} ! Je suis l'assistant de ${ctx.config.name}. Comment puis-je vous aider ?`),
         suggestions: ctx.assistant.suggestions(ctx.lang),
       }),
     },
