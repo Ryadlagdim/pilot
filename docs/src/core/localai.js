@@ -62,7 +62,7 @@ export function createLocalAI({ generate, name = 'local-model', maxRouteTokens =
       const r = it && (await it.handler(ctx));
       if (!r || r.confirm) return null;
       ai.stats.routed++;
-      return { intent: it.id, via: 'local-model', confidence: 0.5, aiPick: options[k - 1].label, ...r };
+      return { intent: it.id, via: 'local-model', confidence: 0.5, aiPick: options[k - 1].label, ...r, text: `(${ctx.lang === 'fr' ? 'Je pense que vous demandez' : 'My guess is you are asking'}: ${options[k - 1].label})\n${r.text}` };
     },
 
     /** Explain: plain-language answer from the knowledge base only. Never for stock/order/price questions. */

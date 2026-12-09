@@ -38,3 +38,6 @@ console.log((await bot.handle('quand ma voiture est prête ?', session)).text);
 ```
 
 Put the pack in `src/packs/`, register it in `src/presets.js`, add tests, done.
+
+## Teaching the understanding layer (examples and vocab)
+A pack can add `examples: { 'intent.id': ['phrase one', 'phrase two', ...] }` (seed phrasings, FR and EN; used by the similarity engine, see `src/packs/ecommerce/examples.js`) and `vocab(store)` returning extra words (for example product names) so the typo fixer knows them. Keep a few held-out phrasings in `bench/cases.mjs` (HELDOUT) and do not tune on them.

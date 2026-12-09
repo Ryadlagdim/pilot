@@ -70,3 +70,23 @@ test('http server: serves UI, API, enforces API key, rejects bad JSON', async ()
     assert.equal(bad.status, 400);
   } finally { srv.close(); }
 });
+
+test('api: teach, feedback, memory export/import, forget, clear', async () => {
+  const a = make();
+  const sessions = new Map();
+  const c = (m, p, o = {}) => handleApi(a, { method: m, path: p, sessions, ...o });
+  assert.equal((await c('POST', '/api/teach', { body: { q: 'ping', a: 'pong' } })).status, 201);
+  assert.equal((await c('POST', '/api/teach', { body: { q: 'x' } })).status, 400);
+  const r = (await c('POST', '/api/chat', { body: { message: 'ping', sessionId: 's1' } })).json;
+  assert.equal(r.text, 'pong');
+  assert.equal((await c('POST', '/api/feedback', { body: { sessionId: 's1', turn: r.turn, rating: 1 } })).status, 200);
+  assert.equal((await c('POST', '/api/feedback', { body: { sessionId: 's1', turn: r.turn, rating: 5 } })).status, 400);
+  assert.equal((await c('POST', '/api/feedback', { body: { sessionId: 'nope', turn: 1, rating: 1 } })).status, 404);
+  const exp = (await c('GET', '/api/memory/export')).json;
+  assert.equal((await c('GET', '/api/memory')).json.summary.taught, 1);
+  await c('DELETE', '/api/memory');
+  assert.equal((await c('GET', '/api/memory')).json.summary.taught, 0);
+  await c('POST', '/api/memory/import', { body: { data: exp } });
+  assert.equal((await c('GET', '/api/memory')).json.summary.taught, 1);
+  assert.equal((await c('GET', '/api/ai')).json.enabled, false);
+});
