@@ -135,6 +135,7 @@ function addMsg(who, text, extra = {}) {
     m.append(el('div', { class: 'fbrow' }, up, down));
   }
   $('#log').append(m); const sc = () => { $('#log').scrollTop = $('#log').scrollHeight; }; sc(); requestAnimationFrame(sc); setTimeout(sc, 80);
+  return m;
 }
 function setChips(list = []) {
   const box = $('#chips'); box.replaceChildren(...list.slice(0, 6).map((s) => el('button', { onclick: () => send(s) }, s)));
@@ -299,6 +300,19 @@ function fillPresets() {
   sel.replaceChildren(...Object.entries(PRESETS).map(([k, v]) => el('option', { value: k }, v.label[lang] || v.label.en)));
   sel.value = PRESETS[current] ? current : PRESETS[presetName] ? presetName : 'shop';
 }
+let greetEl = null; // the welcome bubble, so a language switch can retranslate it
+/** The greeting is interface, not history: follow the switch while nothing else was said. */
+function retranslateGreeting() {
+  if (!greetEl || !meta || !greetEl.isConnected) return;
+  if ($('#log').children.length !== 1) return;
+  greetEl.textContent = t('chat.greeting', { name: meta.name });
+}
+/** Suggestions are written in the language of the answer that produced them. */
+function refreshChips() {
+  if (!meta) return;
+  if (mode === 'local') setChips(assistant.suggestions(lang));
+  else setChips([]); // the server's chips were in the old language; the next answer brings new ones
+}
 function setLang(l, announce = true, persist = announce) {
   lang = l;
   if (session) { session.lang = l; session.locked = announce ? true : session.locked; }
@@ -307,7 +321,7 @@ function setLang(l, announce = true, persist = announce) {
   applyStatic();
   fillPresets();
   if (meta) $('#mode').textContent = mode === 'local' ? t('app.modeLocal') : t('app.modeRemote');
-  if (meta) { renderTabs(); refreshPanel(); }
+  if (meta) { renderTabs(); refreshPanel(); retranslateGreeting(); refreshChips(); }
 }
 async function start(name, fresh = false) {
   if (mode === 'local') { assistant = loadLocal(name, fresh); session = assistant.newSession(); session.lang = lang; sessions.clear(); meta = await api('GET', '/api/meta'); }
@@ -315,7 +329,7 @@ async function start(name, fresh = false) {
   $('#biz').textContent = meta.name;
   $('#mode').textContent = mode === 'local' ? t('app.modeLocal') : t('app.modeRemote');
   $('#log').replaceChildren(); sessionId = Math.random().toString(36).slice(2);
-  addMsg('b', t('chat.greeting', { name: meta.name }));
+  greetEl = addMsg('b', t('chat.greeting', { name: meta.name }));
   const sug = mode === 'local' ? assistant.suggestions(lang) : [];
   setChips(sug);
   renderTabs(); refreshPanel();
