@@ -6,15 +6,15 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 .logo{width:32px;height:32px;border-radius:9px;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700}
 .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}label{color:var(--mute);font-size:13px}
 select,button,input{font:inherit;color:inherit}
-select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);max-width:100%}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:8px}
 button:hover{border-color:var(--pri)}
 .seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}.seg .on{background:var(--pri);color:#fff;border-color:var(--pri)}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:14px;padding:14px;min-height:0}
 @media(max-width:900px){main{grid-template-columns:1fr;overflow:auto}body{height:auto}#chat{min-height:70vh}}
 #left,#chat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0;overflow:hidden}
-#tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-#tabs button{border:0;background:none;color:var(--mute)}#tabs .on{background:var(--pri2);color:var(--pri);font-weight:600}
+#tabs{display:flex;gap:1px;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#tabs button{border:0;background:none;color:var(--mute);padding:6px 7px}#tabs .on{background:var(--pri2);color:var(--pri);font-weight:600}
 #panel{padding:14px;overflow:auto;flex:1}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.kpi span{color:var(--mute);font-size:12px;display:block}.kpi b{font-size:20px}

@@ -1,7 +1,7 @@
 // Main-thread wrapper around ai-worker.js. Gives Pilot a generate(messages) function.
 export const MODELS = [
-  { id: 'HuggingFaceTB/SmolLM2-360M-Instruct', label: 'SmolLM2 360M Instruct (mostly English, about 0.37 GB, Apache-2.0)', size: '~365 MB' },
-  { id: 'onnx-community/Qwen2.5-0.5B-Instruct', label: 'Qwen2.5 0.5B Instruct (better French, about 0.5 GB, Apache-2.0, needs 3+ GB free RAM)', size: '~510 MB' },
+  { id: 'HuggingFaceTB/SmolLM2-360M-Instruct', label: 'SmolLM2 360M Instruct (mostly English, about 0.37 GB, Apache-2.0)', labelFr: 'SmolLM2 360M Instruct (surtout anglais, environ 0,37 Go, Apache-2.0)', size: '~365 MB' },
+  { id: 'onnx-community/Qwen2.5-0.5B-Instruct', label: 'Qwen2.5 0.5B Instruct (better French, about 0.5 GB, Apache-2.0, needs 3+ GB free RAM)', labelFr: 'Qwen2.5 0.5B Instruct (meilleur en français, environ 0,5 Go, Apache-2.0, 3 Go de RAM libre minimum)', size: '~510 MB' },
 ];
 
 export function createBrowserModel({ model = MODELS[0].id, device = 'auto', onProgress = () => {} } = {}) {

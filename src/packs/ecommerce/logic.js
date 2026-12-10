@@ -63,7 +63,10 @@ export function describeOrder(store, o) {
   return {
     ...o,
     customer: customer?.name || null,
-    lines: o.items.map((l) => ({ ...l, name: store.get('products', l.productId)?.name })),
+    lines: o.items.map((l) => {
+      const p = store.get('products', l.productId);
+      return { ...l, name: p?.name, nameFr: p?.nameFr || p?.name };
+    }),
   };
 }
 
@@ -142,7 +145,7 @@ export function reorderSuggestions(store, now = new Date(), { reviewDays = 7, se
     const qty = Math.ceil(need / moq) * moq;
     const urgency = p.stock <= 0 ? 'critical' : cover !== null && cover < lead ? 'critical' : cover !== null && cover < lead + reviewDays ? 'high' : 'normal';
     out.push({
-      productId: p.id, sku: p.sku, name: p.name, stock: p.stock, onOrder, leadTimeDays: lead,
+      productId: p.id, sku: p.sku, name: p.name, nameFr: p.nameFr || p.name, stock: p.stock, onOrder, leadTimeDays: lead,
       avgDaily: Math.round(f.perDay * 100) / 100, daysOfCover: cover === null ? null : Math.round(cover * 10) / 10,
       suggestedQty: qty, estCost: Math.round(qty * p.cost * 100) / 100, supplierId: p.supplierId || null, supplier: sup?.name || null, urgency,
     });
@@ -207,7 +210,7 @@ export function topSellers(store, days = 30, now = new Date(), limit = 5, by = '
     }
   }
   return [...m.entries()]
-    .map(([id, r]) => ({ productId: id, name: store.get('products', id)?.name, ...r }))
+    .map(([id, r]) => ({ productId: id, name: store.get('products', id)?.name, nameFr: store.get('products', id)?.nameFr || store.get('products', id)?.name, ...r }))
     .sort((a, b) => b[by] - a[by])
     .slice(0, limit);
 }
@@ -216,7 +219,7 @@ export function deadStock(store, days = 30, now = new Date()) {
   const sold = new Set(topSellers(store, days, now, 1e9).map((r) => r.productId));
   return store.col('products')
     .filter((p) => p.active !== false && p.stock > 0 && !sold.has(p.id))
-    .map((p) => ({ productId: p.id, name: p.name, stock: p.stock, tiedUp: Math.round(p.stock * p.cost * 100) / 100 }))
+    .map((p) => ({ productId: p.id, name: p.name, nameFr: p.nameFr || p.name, stock: p.stock, tiedUp: Math.round(p.stock * p.cost * 100) / 100 }))
     .sort((a, b) => b.tiedUp - a.tiedUp);
 }
 
@@ -240,7 +243,7 @@ export function recommend(store, productId, limit = 4) {
     for (const l of o.items) if (l.productId !== productId) m.set(l.productId, (m.get(l.productId) || 0) + 1);
   }
   return [...m.entries()]
-    .map(([id, n]) => ({ productId: id, name: store.get('products', id)?.name, together: n, rate: base ? n / base : 0 }))
+    .map(([id, n]) => ({ productId: id, name: store.get('products', id)?.name, nameFr: store.get('products', id)?.nameFr || store.get('products', id)?.name, together: n, rate: base ? n / base : 0 }))
     .filter((r) => store.get('products', r.productId)?.stock > 0)
     .sort((a, b) => b.together - a.together)
     .slice(0, limit);

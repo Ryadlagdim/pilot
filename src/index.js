@@ -7,3 +7,4 @@ export * as ecommerce from './packs/ecommerce/logic.js';
 export { makeAppointmentsPack } from './packs/appointments.js';
 export { Memory } from './core/memory.js';
 export { createLocalAI, numbersIn, ollamaGenerate, openaiCompatGenerate, localAIFromEnv } from './core/localai.js';
+export { tr, label, money, detectDefaultLang, translateError, SUPPORTED } from './core/i18n.js';

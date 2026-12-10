@@ -1,5 +1,7 @@
 # Pilot
 
+**English** | [Français](README.fr.md)
+
 A bilingual (French / English) business assistant you can adapt to any domain. It answers questions, looks things up, and (after asking you to confirm) changes data. It runs in the browser or on Node, has **no dependencies**, costs nothing to run, and has an optional AI layer.
 
 **Live demo (runs entirely in your browser):** https://ryadlagdim.github.io/pilot/
@@ -23,13 +25,22 @@ mark order 1050 as shipped         ajoute 50 unités de tapis de yoga
 products under 100                 chiffre d'affaires cette semaine
 ```
 
+## Languages
+
+Everything is available in French and English: the interface, the assistant's messages, API errors and this documentation.
+
+* **Interface**: an **EN / FR** button in the header. On first load Pilot follows the browser language, and answers in French when it cannot tell. The choice is remembered (`localStorage`) and `?lang=fr` (or `?lang=en`) in the URL forces it.
+* **Assistant**: the language is detected on every message; "/fr", "/en", "parle français" or "réponds toujours en anglais" pin it. A language preference saved in the bot's memory wins.
+* **API**: `?lang=fr` on the URL, the `Accept-Language` header, or `"lang": "fr"` in a `/api/chat` body. Errors (`{"error": "..."}`) come back translated.
+* Every visible word lives in `src/core/i18n.js` (UI labels, API errors, order status, urgency), so a screen cannot stay half translated. Money follows the reader's format ("1 234 MAD" in French).
+
 ## Run it
 
 Needs Node 18+ (nothing to `npm install`).
 
 ```bash
 git clone https://github.com/Ryadlagdim/pilot && cd pilot
-npm test                     # 89 tests
+npm test                     # 122 tests
 npm start                    # http://localhost:3000  (dashboard + chat + REST API)
 PRESET=clinic npm start      # another business
 npm run cli                  # chat in the terminal

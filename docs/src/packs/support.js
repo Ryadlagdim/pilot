@@ -1,6 +1,7 @@
 // Customer-support pack: FAQ answers (from the knowledge base), tickets, human hand-off.
 import { norm } from '../core/text.js';
 import { supportExamples } from './ecommerce/examples.js';
+import { label as lab } from '../core/i18n.js';
 
 export const supportPack = {
   id: 'support',
@@ -48,7 +49,7 @@ export const supportPack = {
       id: 'support.human',
       patterns: [[/(human|humain|agent|conseiller|advisor|real person|personne reelle|parler a quelqu|speak to (a )?(person|someone)|talk to (a )?(human|person|someone))/, 4]],
       handler: async (ctx) => {
-        const t = ctx.store.insert('tickets', { subject: 'Human hand-off requested', status: 'open', priority: 'high', createdAt: ctx.now.toISOString(), history: ctx.session.history.slice(-5) });
+        const t = ctx.store.insert('tickets', { subject: ctx.L('Human hand-off requested', 'Demande de conseiller humain'), status: 'open', priority: 'high', createdAt: ctx.now.toISOString(), history: ctx.session.history.slice(-5) });
         return {
           text: ctx.L(`Okay, I passed this to a person (ticket #${t.id}). They will reply during opening hours: ${ctx.assistant.fill('{hours}', ctx)}.`, `D'accord, je transmets à un conseiller (ticket n°${t.id}). Réponse pendant les horaires d'ouverture : ${ctx.assistant.fill('{hours}', ctx)}.`),
         };
@@ -74,11 +75,11 @@ export const supportPack = {
         if (!m) {
           const open = ctx.store.col('tickets').filter((t) => t.status !== 'closed').slice(-5);
           if (!open.length) return { text: ctx.L('No open tickets.', 'Aucun ticket ouvert.') };
-          return { text: open.map((t) => `#${t.id} [${t.status}] ${t.subject}`).join('\n') };
+          return { text: open.map((t) => `#${t.id} [${lab(ctx.lang, t.status)}] ${t.subject}`).join('\n') };
         }
         const t = ctx.store.get('tickets', Number(m[1]));
         if (!t) return { text: ctx.L(`No ticket #${m[1]}.`, `Pas de ticket n°${m[1]}.`) };
-        return { text: ctx.L(`Ticket #${t.id} is ${t.status}: "${t.subject}" (opened ${t.createdAt.slice(0, 10)}).`, `Le ticket n°${t.id} est ${t.status} : « ${t.subject} » (ouvert le ${t.createdAt.slice(0, 10)}).`) };
+        return { text: ctx.L(`Ticket #${t.id} is ${lab(ctx.lang, t.status)}: "${t.subject}" (opened ${t.createdAt.slice(0, 10)}).`, `Le ticket n°${t.id} est ${lab(ctx.lang, t.status)} : « ${t.subject} » (ouvert le ${t.createdAt.slice(0, 10)}).`) };
       },
     },
     {

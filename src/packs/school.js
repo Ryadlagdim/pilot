@@ -48,7 +48,7 @@ export const schoolPack = {
         const today = isoDate(ctx.now);
         const rows = ctx.store.col('assignments').filter((a) => a.due >= today).sort((a, b) => a.due.localeCompare(b.due));
         if (!rows.length) return { text: ctx.L('No upcoming deadlines. 🎉', 'Aucune échéance à venir. 🎉') };
-        return { text: rows.map((a) => `${a.due}  ${ctx.lang === 'fr' ? a.titleFr : a.title} (${ctx.store.get('courses', a.courseId)?.name})`).join('\n') };
+        return { text: rows.map((a) => `${a.due}  ${ctx.lang === 'fr' ? a.titleFr : a.title} (${ctx.lang === 'fr' ? ctx.store.get('courses', a.courseId)?.nameFr : ctx.store.get('courses', a.courseId)?.name})`).join('\n') };
       },
     },
     {

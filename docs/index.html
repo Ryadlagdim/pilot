@@ -1,9 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pilot - bilingual business assistant</title>
+<title>Pilot</title>
+<script>
+  // Language before first paint: an explicit ?lang= or the saved choice. The browser
+  // language (and the French fallback) is applied by app.js on load.
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    var s = localStorage.getItem('pilot:lang');
+    var l = (q === 'fr' || q === 'en') ? q : s;
+    if (l === 'fr' || l === 'en') document.documentElement.lang = l;
+  } catch (e) { /* private mode */ }
+</script>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M9 22V10h8a4 4 0 010 8h-5' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/></svg>">
 </head>
@@ -11,9 +21,9 @@
 <header>
   <div class="brand"><span class="logo">P</span><div><b id="biz">Pilot</b><small id="mode"></small></div></div>
   <div class="controls">
-    <label>Business <select id="preset"></select></label>
-    <div class="seg" id="langseg"><button data-l="en" class="on">EN</button><button data-l="fr">FR</button></div>
-    <button id="reset" title="Reset demo data">Reset</button>
+    <label><span id="bizlabel" data-i18n="app.business">Business</span> <select id="preset"></select></label>
+    <div class="seg" id="langseg" role="group" aria-label="Language / Langue"><button data-l="en">EN</button><button data-l="fr">FR</button></div>
+    <button id="reset" data-i18n="app.reset" data-i18n-title="app.resetTitle" title="Reset demo data">Reset</button>
   </div>
 </header>
 <main>
@@ -25,9 +35,9 @@
     <div id="log" aria-live="polite"></div>
     <div id="chips"></div>
     <form id="form">
-      <button type="button" id="mic" title="Voice input">🎤</button>
-      <input id="input" autocomplete="off" placeholder="Ask in English or French..." aria-label="Message">
-      <button type="submit">Send</button>
+      <button type="button" id="mic" data-i18n-title="app.mic" title="Voice input">🎤</button>
+      <input id="input" autocomplete="off" data-i18n-placeholder="app.placeholder" placeholder="Ask in English or French..." aria-label="Message">
+      <button type="submit" data-i18n="app.send">Send</button>
     </form>
   </section>
 </main>

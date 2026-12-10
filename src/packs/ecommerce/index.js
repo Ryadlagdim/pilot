@@ -3,6 +3,7 @@ import { norm, tokenize, nameMatch, numbers, period, fmtMoney, contentTokens, to
 import { ecommerceExamples } from './examples.js';
 import * as L from './logic.js';
 import { seedEcommerce } from './seed.js';
+import { label as lab } from '../../core/i18n.js';
 
 const CAT_ALIASES = {
   electronics: 'Electronics', electronique: 'Electronics', electronic: 'Electronics', tech: 'Electronics',
@@ -12,7 +13,9 @@ const CAT_ALIASES = {
 };
 
 const pname = (ctx, p) => (ctx.lang === 'fr' && p.nameFr ? p.nameFr : p.name);
-const money = (ctx, n) => fmtMoney(n, ctx.config.currency || 'MAD');
+/** A row that carries both product names (reorder, top sellers, recommendations...). */
+const rname = (ctx, r) => (ctx.lang === 'fr' ? r.nameFr || r.name : r.name);
+const money = (ctx, n) => fmtMoney(n, ctx.config.currency || 'MAD', ctx.lang);
 const R = (store) => store.col('products');
 
 /** Find products mentioned in the text. Returns {product} | {ambiguous:[...]} | {} */
@@ -149,7 +152,7 @@ export const ecommercePack = {
           ),
           ...table(
             [ctx.L('Product', 'Produit'), 'Stock', ctx.L('Cover (d)', 'Couv. (j)'), ctx.L('Order qty', 'Qté'), ctx.L('Cost', 'Coût'), ctx.L('Urgency', 'Urgence')],
-            rows.map((r) => [r.name, r.stock, r.daysOfCover ?? '-', r.suggestedQty, money(ctx, r.estCost), r.urgency])
+            rows.map((r) => [rname(ctx, r), r.stock, r.daysOfCover ?? '-', r.suggestedQty, money(ctx, r.estCost), lab(ctx.lang, r.urgency)])
           ),
           data: rows,
           suggestions: [ctx.L('Create purchase orders', 'Créer les bons de commande')],
@@ -212,7 +215,7 @@ export const ecommercePack = {
         const rows = L.topSellers(ctx.store, per.days, ctx.now, lim ? Math.min(20, Number(lim[1])) : 5);
         return {
           text: ctx.L(`Top sellers over the last ${per.days} days:`, `Meilleures ventes sur les ${per.days} derniers jours :`),
-          ...table([ctx.L('Product', 'Produit'), ctx.L('Units', 'Unités'), ctx.L('Revenue', 'CA')], rows.map((r) => [r.name, r.units, money(ctx, r.revenue)])),
+          ...table([ctx.L('Product', 'Produit'), ctx.L('Units', 'Unités'), ctx.L('Revenue', 'CA')], rows.map((r) => [rname(ctx, r), r.units, money(ctx, r.revenue)])),
         };
       },
     },
@@ -239,7 +242,7 @@ export const ecommercePack = {
         if (!rows.length) return { text: ctx.L(`Everything sold at least once in the last ${per.days} days.`, `Tout s'est vendu au moins une fois sur les ${per.days} derniers jours.`) };
         return {
           text: ctx.L(`${rows.length} products had no sales in ${per.days} days. Cash tied up: ${money(ctx, rows.reduce((s, r) => s + r.tiedUp, 0))}.`, `${rows.length} produits sans vente en ${per.days} jours. Capital immobilisé : ${money(ctx, rows.reduce((s, r) => s + r.tiedUp, 0))}.`),
-          ...table([ctx.L('Product', 'Produit'), 'Stock', ctx.L('Tied up', 'Immobilisé')], rows.slice(0, 10).map((r) => [r.name, r.stock, money(ctx, r.tiedUp)])),
+          ...table([ctx.L('Product', 'Produit'), 'Stock', ctx.L('Tied up', 'Immobilisé')], rows.slice(0, 10).map((r) => [rname(ctx, r), r.stock, money(ctx, r.tiedUp)])),
         };
       },
     },
@@ -252,7 +255,7 @@ export const ecommercePack = {
         rows.forEach((r) => cnt[r.class]++);
         return {
           text: ctx.L(`ABC analysis (90 days): ${cnt.A} A-products make 80% of revenue, ${cnt.B} B, ${cnt.C} C.`, `Analyse ABC (90 jours) : ${cnt.A} produits A font 80% du CA, ${cnt.B} B, ${cnt.C} C.`),
-          ...table([ctx.L('Product', 'Produit'), ctx.L('Class', 'Classe'), ctx.L('Share', 'Part')], rows.slice(0, 10).map((r) => [r.name, r.class, (r.share * 100).toFixed(1) + '%'])),
+          ...table([ctx.L('Product', 'Produit'), ctx.L('Class', 'Classe'), ctx.L('Share', 'Part')], rows.slice(0, 10).map((r) => [rname(ctx, r), r.class, (r.share * 100).toFixed(1) + '%'])),
         };
       },
     },
@@ -266,7 +269,7 @@ export const ecommercePack = {
         if (!rows.length) return { text: ctx.L('Not enough order history for that product.', 'Pas assez d\'historique de commandes pour ce produit.') };
         return {
           text: ctx.L(`Customers who buy ${pname(ctx, pr.product)} also buy:`, `Les clients qui achètent ${pname(ctx, pr.product)} achètent aussi :`),
-          ...table([ctx.L('Product', 'Produit'), ctx.L('Together', 'Ensemble'), ctx.L('Rate', 'Taux')], rows.map((r) => [r.name, r.together, (r.rate * 100).toFixed(0) + '%'])),
+          ...table([ctx.L('Product', 'Produit'), ctx.L('Together', 'Ensemble'), ctx.L('Rate', 'Taux')], rows.map((r) => [rname(ctx, r), r.together, (r.rate * 100).toFixed(0) + '%'])),
         };
       },
     },
@@ -287,7 +290,7 @@ export const ecommercePack = {
         const sl = { pending: ctx.L('pending payment', 'en attente de paiement'), paid: ctx.L('paid, being prepared', 'payée, en préparation'), shipped: ctx.L('shipped', 'expédiée'), delivered: ctx.L('delivered', 'livrée'), cancelled: ctx.L('cancelled', 'annulée') }[o.status];
         return {
           text: ctx.L(`Order #${id} is ${sl}. ${d.customer ? 'Customer: ' + d.customer + '. ' : ''}Placed ${o.createdAt.slice(0, 10)}, total ${money(ctx, o.total)}.`, `La commande n°${id} est ${sl}. ${d.customer ? 'Client : ' + d.customer + '. ' : ''}Passée le ${o.createdAt.slice(0, 10)}, total ${money(ctx, o.total)}.`),
-          ...table([ctx.L('Product', 'Produit'), ctx.L('Qty', 'Qté'), ctx.L('Price', 'Prix')], d.lines.map((l) => [l.name, l.qty, money(ctx, l.price)])),
+          ...table([ctx.L('Product', 'Produit'), ctx.L('Qty', 'Qté'), ctx.L('Price', 'Prix')], d.lines.map((l) => [rname(ctx, l), l.qty, money(ctx, l.price)])),
           data: d,
         };
       },
@@ -314,7 +317,7 @@ export const ecommercePack = {
         rows = rows.slice(0, 8);
         return {
           text: pending ? ctx.L('Orders waiting to ship:', 'Commandes à expédier :') : ctx.L('Latest orders:', 'Dernières commandes :'),
-          ...table(['#', 'Date', ctx.L('Status', 'Statut'), 'Total'], rows.map((o) => [o.id, o.createdAt.slice(0, 10), o.status, money(ctx, o.total)])),
+          ...table(['#', ctx.L('Date', 'Date'), ctx.L('Status', 'Statut'), 'Total'], rows.map((o) => [o.id, o.createdAt.slice(0, 10), lab(ctx.lang, o.status), money(ctx, o.total)])),
         };
       },
     },

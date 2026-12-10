@@ -8,6 +8,7 @@ import { createLLM } from '../src/core/llm.js';
 import { handleApi } from '../src/api.js';
 import { localAIFromEnv } from '../src/core/localai.js';
 import { Memory } from '../src/core/memory.js';
+import { tr } from '../src/core/i18n.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -47,6 +48,15 @@ export function buildAssistant(env = process.env) {
   return a;
 }
 
+/** Language of a request: ?lang=fr wins, then the browser's accept-language, else French. */
+function requestLang(url, headers = {}) {
+  const q = url.searchParams.get('lang');
+  if (q === 'en' || q === 'fr') return q;
+  const first = String(headers['accept-language'] || '').split(',')[0].trim().toLowerCase();
+  if (first.startsWith('en')) return 'en';
+  return 'fr';
+}
+
 export function createServer(a, { apiKey = process.env.PILOT_API_KEY || '' } = {}) {
   const sessions = new Map();
   return http.createServer(async (req, res) => {
@@ -57,9 +67,10 @@ export function createServer(a, { apiKey = process.env.PILOT_API_KEY || '' } = {
     };
     if (req.method === 'OPTIONS') return send(204, '');
     if (url.pathname.startsWith('/api/')) {
+      const lang = requestLang(url, req.headers);
       const mutating = req.method !== 'GET' && url.pathname !== '/api/chat';
       if (apiKey && (mutating || url.pathname === '/api/chat') && req.headers['x-api-key'] !== apiKey) {
-        return send(401, JSON.stringify({ error: 'invalid or missing X-API-Key' }), { 'content-type': 'application/json' });
+        return send(401, JSON.stringify({ error: tr(lang, 'api.unauthorized'), code: 'unauthorized' }), { 'content-type': 'application/json' });
       }
       let body = {};
       if (req.method !== 'GET') {
@@ -67,16 +78,16 @@ export function createServer(a, { apiKey = process.env.PILOT_API_KEY || '' } = {
         let size = 0;
         for await (const c of req) {
           size += c.length;
-          if (size > 1e6) return send(413, JSON.stringify({ error: 'body too large' }), { 'content-type': 'application/json' });
+          if (size > 1e6) return send(413, JSON.stringify({ error: tr(lang, 'api.bodyTooLarge'), code: 'bodyTooLarge' }), { 'content-type': 'application/json' });
           chunks.push(c);
         }
         try {
           body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {};
         } catch {
-          return send(400, JSON.stringify({ error: 'invalid JSON' }), { 'content-type': 'application/json' });
+          return send(400, JSON.stringify({ error: tr(lang, 'api.badJson'), code: 'badJson' }), { 'content-type': 'application/json' });
         }
       }
-      const out = await handleApi(a, { method: req.method, path: url.pathname, query: Object.fromEntries(url.searchParams), body, sessions });
+      const out = await handleApi(a, { method: req.method, path: url.pathname, query: Object.fromEntries(url.searchParams), body, sessions, lang });
       return send(out.status, JSON.stringify(out.json), { 'content-type': 'application/json' });
     }
     // static: /src/* from ../src, everything else from ../web

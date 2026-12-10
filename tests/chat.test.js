@@ -9,8 +9,9 @@ const CASES = [
   ['combien de souris sans fil avons-nous en stock ?', 'ecom.stock', 'fr'],
   ['do we have any yoga mat left', 'ecom.stock', 'en'],
   ['il reste combien de bougies parfumées', 'ecom.stock', 'fr'],
-  ['stock EL-003', 'ecom.stock', 'en'],
-  ['wireless mouse', 'ecommerce.fallback', 'en'],
+  // no language signal at all (a SKU, a bare product name): the demo answers in French
+  ['stock EL-003', 'ecom.stock', 'fr'],
+  ['wireless mouse', 'ecommerce.fallback', 'fr'],
   ['what is low on stock?', 'ecom.low_stock', 'en'],
   ["qu'est-ce qui est bas ?", 'ecom.low_stock', 'fr'],
   ['produits en rupture', 'ecom.low_stock', 'fr'],

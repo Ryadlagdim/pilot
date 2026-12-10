@@ -1,5 +1,7 @@
 # Building your own pack
 
+**English** | [Français](BUILDING_PACKS.fr.md)
+
 Pilot is a small engine plus **packs**. A pack is a plain object:
 
 ```js

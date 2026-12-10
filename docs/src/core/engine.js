@@ -22,7 +22,8 @@ export class Assistant {
    * @param {object} [opts.llm]    optional LLM fallback ({ask(ctx)})
    */
   constructor({ config = {}, packs = [], store = new Store(), clock = () => new Date(), llm = null, memory = null, ai = null } = {}) {
-    this.config = { lang: 'auto', name: 'Pilot', vars: {}, ...config };
+    // lang: 'auto' follows the text, then defaultLang. French when nothing tells us (Moroccan shop, FR/EN demo).
+    this.config = { lang: 'auto', defaultLang: 'fr', name: 'Pilot', vars: {}, ...config };
     this.packs = packs;
     this.store = store;
     this.clock = clock;
@@ -168,7 +169,7 @@ export class Assistant {
   }
 
   makeCtx(text, session) {
-    const lang = session.lang || 'en';
+    const lang = session.lang || this.config.defaultLang || 'fr';
     const ctx = {
       text,
       raw: text,
@@ -192,7 +193,7 @@ export class Assistant {
   async handle(text, session = this.newSession()) {
     const raw = String(text ?? '').trim();
     const n = norm(raw);
-    if (!raw) return { text: '', lang: session.lang || 'en', intent: 'empty' };
+    if (!raw) return { text: '', lang: session.lang || this.config.defaultLang || 'fr', intent: 'empty' };
 
     // Language switching
     const sw = n.match(/^\/?(fr|en)$/) || n.match(/^(?:parle|speak|switch to|passe en|en)\s+(francais|french|english|anglais)\b/);
@@ -206,7 +207,7 @@ export class Assistant {
       const d = detectLang(raw);
       if (d) session.lang = d;
     }
-    if (!session.lang) session.lang = 'en';
+    if (!session.lang) session.lang = this.config.defaultLang || 'fr';
 
     if (this._memVersion !== this.memory.version || this._vocabSig !== this.vocabSig()) this.reindex();
     session.turns ||= {};
@@ -475,7 +476,7 @@ export class Assistant {
 
   /** Thumbs up/down on an earlier reply (rating +1 / -1). */
   feedback({ session, turn, rating }) {
-    const lang = session.lang || 'en';
+    const lang = session.lang || this.config.defaultLang || 'fr';
     const L = (en, fr) => (lang === 'fr' ? fr : en);
     const t = session.turns?.[turn];
     if (!t) return { intent: 'meta.nothing', meta: true, text: L('I cannot find that answer any more.', 'Je ne retrouve plus cette réponse.'), lang };
@@ -553,7 +554,7 @@ export class Assistant {
     });
   }
 
-  suggestions(lang = 'en') {
+  suggestions(lang = this.config.defaultLang || 'fr') {
     const out = [];
     for (const p of this.packs) for (const s of p.suggestions?.[lang] || []) out.push(s);
     return out.slice(0, 6);
@@ -562,6 +563,7 @@ export class Assistant {
   describe() {
     return {
       name: this.config.name,
+      defaultLang: this.config.defaultLang || 'fr',
       packs: this.packs.map((p) => ({ id: p.id, name: p.name })),
       intents: this.intents.map((i) => ({ id: i.id, pack: i.pack })),
       faqEntries: this.kb.docs.length,

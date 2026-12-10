@@ -41,7 +41,8 @@ export function createLocalAI({ generate, name = 'local-model', maxRouteTokens =
       // among the few intents the similarity engine already finds plausible, and it can say "none".
       const loose = (assistant.nlu?.rank?.(ctx.text) || []).filter((x) => x.sim > 0.05).map((x) => x.intent);
       const pool = [...new Set([...(Array.isArray(cands) ? cands.filter((c) => c.s > 0.5).map((c) => c.it.id) : []), ...loose])].slice(0, 5);
-      const options = pool.filter((id) => !NEVER_BY_MODEL.test(id) && assistant.label(id, 'en')).map((id) => ({ id, label: assistant.label(id, 'en') }));
+      // labels in the reader's language, so a French message matches French examples
+      const options = pool.filter((id) => !NEVER_BY_MODEL.test(id) && assistant.label(id, ctx.lang)).map((id) => ({ id, label: assistant.label(id, ctx.lang) }));
       if (!options.length) return null;
       const messages = [
         { role: 'system', content: 'You match a customer message to one request type. Reply with ONLY the number of the best matching option, or 0 if none match. The message may be in French or English.' },

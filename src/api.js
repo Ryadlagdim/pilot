@@ -1,15 +1,21 @@
 // Transport-independent REST router. Used by the Node server AND by the in-browser demo,
 // so both behave identically.
 import * as L from './packs/ecommerce/logic.js';
+import { tr, translateError } from './core/i18n.js';
 
 const ok = (json, status = 200) => ({ status, json });
-const err = (status, message) => ({ status, json: { error: message } });
+/** Error message in the caller's language; the code stays machine-readable. */
+const err = (status, code, lang) => ({ status, json: { error: tr(lang, `api.${code}`), code } });
+/** Errors raised by the business logic: translate the known ones, keep the rest as-is. */
+const fail = (status, message, lang) => ({ status, json: { error: translateError(lang, message) } });
 
 /**
  * @param {import('./core/engine.js').Assistant} a
  * @param {{method:string, path:string, query?:object, body?:any, sessions?:Map}} req
  */
-export async function handleApi(a, { method, path, query = {}, body = {}, sessions = new Map() }) {
+export async function handleApi(a, { method, path, query = {}, body = {}, sessions = new Map(), lang = null }) {
+  // the web UI sends ?lang=fr (or accept-language); the chat body can carry it too
+  const lg = ['en', 'fr'].includes(lang) ? lang : ['en', 'fr'].includes(body?.lang) ? body.lang : 'en';
   const store = a.store;
   const now = a.now();
   const has = (id) => a.packs.some((p) => p.id === id);
@@ -22,21 +28,25 @@ export async function handleApi(a, { method, path, query = {}, body = {}, sessio
 
     if (method === 'POST' && path === '/api/chat') {
       const msg = String(body.message ?? '').slice(0, 2000);
-      if (!msg.trim()) return err(400, 'message is required');
+      if (!msg.trim()) return err(400, 'messageRequired', lg);
       const sid = String(body.sessionId || 'default').slice(0, 64);
-      if (!sessions.has(sid)) sessions.set(sid, a.newSession());
+      if (!sessions.has(sid)) {
+        const fresh = a.newSession();
+        if (!fresh.lang) fresh.lang = lg; // start in the language the screen is in
+        sessions.set(sid, fresh);
+      }
       if (sessions.size > 500) sessions.delete(sessions.keys().next().value);
       const r = await a.handle(msg, sessions.get(sid));
       return ok(r);
     }
     if (method === 'POST' && path === '/api/feedback') {
       const sess = sessions.get(String(body.sessionId || 'default'));
-      if (!sess) return err(404, 'unknown session');
-      if (![1, -1].includes(Number(body.rating))) return err(400, 'rating must be 1 or -1');
+      if (!sess) return err(404, 'unknownSession', lg);
+      if (![1, -1].includes(Number(body.rating))) return err(400, 'badRating', lg);
       return ok(a.feedback({ session: sess, turn: Number(body.turn), rating: Number(body.rating) }));
     }
     if (method === 'POST' && path === '/api/teach') {
-      if (!body.q || !body.a) return err(400, 'q and a are required');
+      if (!body.q || !body.a) return err(400, 'qaRequired', lg);
       const t = a.memory.addTaught(String(body.q), String(body.a), body.lang);
       a.reindex();
       return ok(t, 201);
@@ -57,25 +67,25 @@ export async function handleApi(a, { method, path, query = {}, body = {}, sessio
       return ok({ cleared: true });
     }
     if (method === 'POST' && path === '/api/faq') {
-      if (!body.q || !body.a) return err(400, 'q and a are required');
+      if (!body.q || !body.a) return err(400, 'qaRequired', lg);
       a.kb.add({ id: `faq.user.${a.kb.docs.length + 1}`, q: body.q, a: body.a, tags: body.tags || [] });
       return ok({ faqEntries: a.kb.docs.length }, 201);
     }
 
-    if (!has('ecommerce')) return err(404, 'Not found');
+    if (!has('ecommerce')) return err(404, 'notFound', lg);
     let m;
     if (method === 'GET' && path === '/api/kpis') return ok(L.kpis(store, now));
     if (method === 'GET' && path === '/api/products')
       return ok(L.listProducts(store, { q: query.q, category: query.category, lowOnly: query.low === '1' || query.low === 'true', minPrice: query.minPrice ? num(query.minPrice) : undefined, maxPrice: query.maxPrice ? num(query.maxPrice) : undefined, limit: num(query.limit, 100) }));
     if (method === 'POST' && path === '/api/products') {
       const b = body;
-      if (!b.sku || !b.name || !(b.price >= 0)) return err(400, 'sku, name and price are required');
-      if (L.getProduct(store, b.sku)) return err(409, 'SKU already exists');
+      if (!b.sku || !b.name || !(b.price >= 0)) return err(400, 'productFields', lg);
+      if (L.getProduct(store, b.sku)) return err(409, 'skuExists', lg);
       return ok(store.insert('products', { sku: b.sku, name: b.name, nameFr: b.nameFr || b.name, category: b.category || 'General', price: b.price, cost: b.cost ?? 0, stock: b.stock ?? 0, reorderPoint: b.reorderPoint ?? 5, minOrderQty: b.minOrderQty ?? 1, supplierId: b.supplierId ?? null, active: true }), 201);
     }
     if ((m = path.match(/^\/api\/products\/(\d+)$/))) {
       const p = store.get('products', Number(m[1]));
-      if (!p) return err(404, 'Product not found');
+      if (!p) return err(404, 'productNotFound', lg);
       if (method === 'GET') return ok(p);
       if (method === 'PATCH') {
         const allowed = ['name', 'nameFr', 'category', 'price', 'cost', 'reorderPoint', 'minOrderQty', 'supplierId', 'active'];
@@ -84,11 +94,11 @@ export async function handleApi(a, { method, path, query = {}, body = {}, sessio
       }
     }
     if ((m = path.match(/^\/api\/products\/(\d+)\/adjust$/)) && method === 'POST') {
-      if (!Number.isInteger(body.delta)) return err(400, 'delta (integer) is required');
+      if (!Number.isInteger(body.delta)) return err(400, 'deltaRequired', lg);
       return ok(L.adjustStock(store, Number(m[1]), body.delta, body.reason || 'api adjustment', now));
     }
     if ((m = path.match(/^\/api\/products\/(\d+)\/forecast$/)) && method === 'GET') {
-      if (!store.get('products', Number(m[1]))) return err(404, 'Product not found');
+      if (!store.get('products', Number(m[1]))) return err(404, 'productNotFound', lg);
       const f = L.forecast(store, Number(m[1]), Math.min(90, num(query.days, 14)), now);
       return ok({ ...f, history: f.history.slice(-28) });
     }
@@ -102,7 +112,7 @@ export async function handleApi(a, { method, path, query = {}, body = {}, sessio
     if (method === 'POST' && path === '/api/orders') return ok(L.describeOrder(store, L.createOrder(store, { customerId: body.customerId ?? null, items: body.items }, now)), 201);
     if ((m = path.match(/^\/api\/orders\/(\d+)$/)) && method === 'GET') {
       const o = store.get('orders', Number(m[1]));
-      return o ? ok(L.describeOrder(store, o)) : err(404, 'Order not found');
+      return o ? ok(L.describeOrder(store, o)) : err(404, 'orderNotFound', lg);
     }
     if ((m = path.match(/^\/api\/orders\/(\d+)\/status$/)) && method === 'POST') return ok(L.describeOrder(store, L.setOrderStatus(store, Number(m[1]), body.status, now)));
 
@@ -115,8 +125,8 @@ export async function handleApi(a, { method, path, query = {}, body = {}, sessio
     if (method === 'GET' && path === '/api/analytics/revenue') return ok(L.revenueByDay(store, Math.min(120, num(query.days, 30)), now));
     if (method === 'GET' && path === '/api/analytics/dead-stock') return ok(L.deadStock(store, num(query.days, 30), now));
     if (method === 'GET' && path === '/api/analytics/abc') return ok(L.abcClassification(store, num(query.days, 90), now));
-    return err(404, 'Not found');
+    return err(404, 'notFound', lg);
   } catch (e) {
-    return err(400, e.message || 'Bad request');
+    return fail(400, e.message || tr(lg, 'api.badRequest'), lg);
   }
 }

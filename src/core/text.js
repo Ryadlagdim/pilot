@@ -1,4 +1,5 @@
 // Text helpers shared by every pack: normalisation, language detection, fuzzy matching.
+import { money } from './i18n.js';
 
 export const norm = (s) =>
   String(s ?? '')
@@ -28,8 +29,16 @@ export const FR_WORDS = new Set(
 export const EN_WORDS = new Set(
   ('the is are what how many do does we you have has my our order stock hello hi thanks thank search show help add remove forecast ' +
     'revenue sales products product when where yes no today week month tomorrow appointment time hours open delivery return refund ' +
-    'can could want would need please').split(/\s+/)
+    'can could want would need please of to in on at for with and or from was were be been it its this that these those there ' +
+    'here any some just all anything something everything running out low latest recent last next dead analysis summary ' +
+    'suggestions restock reorder selling sold best sellers units unit prices costs value margin expected expect bought together ' +
+    'also often similar recommend customers customer shipped shipping delivered pending paid cancelled canceled mark tracking ' +
+    'status inventory items item quantity sku cheap expensive under over below above less more than available sold left ' +
+    'remaining who which why not don doesnt isnt cant wont should must will shall may might good morning evening bye').split(/\s+/)
 );
+
+// words both languages share ("stock", "prix") say nothing about the language
+const BOTH = new Set([...FR_WORDS].filter((w) => EN_WORDS.has(w)));
 
 /** Returns 'fr', 'en' or null when it cannot tell. */
 export function detectLang(text) {
@@ -38,8 +47,9 @@ export function detectLang(text) {
   let fr = 0,
     en = 0;
   for (const t of toks) {
-    if (FR_WORDS.has(t) && !EN_WORDS.has(t)) fr += 1;
-    else if (EN_WORDS.has(t) && !FR_WORDS.has(t)) en += 1;
+    if (BOTH.has(t)) continue;
+    if (FR_WORDS.has(t)) fr += 1;
+    else if (EN_WORDS.has(t)) en += 1;
   }
   if (/[éèêàùçâîôû]/i.test(raw)) fr += 1;
   if (/\b(l'|d'|j'|qu')/i.test(raw)) fr += 1;
@@ -117,8 +127,8 @@ export function period(text, fallback = { key: 'month', days: 30 }) {
   return fallback;
 }
 
-export const fmtMoney = (n, cur = 'MAD') =>
-  `${(Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} ${cur}`;
+/** Money in the reader's number format: "1,234 MAD" in English, "1 234 MAD" in French. */
+export const fmtMoney = (n, cur = 'MAD', lang = 'en') => money(n, cur, lang);
 
 export const pad = (n) => String(n).padStart(2, '0');
 export const isoDate = (d) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
