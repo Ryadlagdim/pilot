@@ -3,7 +3,7 @@ import { handleApi } from './src/api.js';
 import { Memory } from './src/core/memory.js';
 import { createLocalAI } from './src/core/localai.js';
 import { MODELS, createBrowserModel } from './localai-client.js';
-import { tr, label, money as fmtMoney, detectDefaultLang } from './src/core/i18n.js';
+import { tr, label, money as fmtMoney } from './src/core/i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
@@ -18,7 +18,8 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 // ---------- language ----------
-// Stored choice, then ?lang=, then the browser's language, then French.
+// Stored choice, then ?lang=, then French. French is the default for every
+// visitor whatever the browser language; EN is an explicit choice (button or ?lang=en).
 const qs = new URLSearchParams(location.search);
 function savedLang() {
   const q = qs.get('lang');
@@ -27,7 +28,7 @@ function savedLang() {
     const s = localStorage.getItem('pilot:lang');
     if (s === 'fr' || s === 'en') return s;
   } catch { /* private mode */ }
-  return detectDefaultLang(navigator.languages || [navigator.language]);
+  return 'fr';
 }
 let lang = savedLang();
 const t = (k, vars) => tr(lang, k, vars);

@@ -29,7 +29,7 @@ products under 100                 chiffre d'affaires cette semaine
 
 Everything is available in French and English: the interface, the assistant's messages, API errors and this documentation.
 
-* **Interface**: an **EN / FR** button in the header. On first load Pilot follows the browser language, and answers in French when it cannot tell. The choice is remembered (`localStorage`) and `?lang=fr` (or `?lang=en`) in the URL forces it.
+* **Interface**: an **EN / FR** button in the header. Pilot opens **in French for every visitor**, whatever the browser language; **EN** is an explicit choice. The choice is remembered (`localStorage`) and `?lang=en` (or `?lang=fr`) in the URL forces it. Answers follow the language of the question when it is clear, French otherwise.
 * **Assistant**: the language is detected on every message; "/fr", "/en", "parle français" or "réponds toujours en anglais" pin it. A language preference saved in the bot's memory wins.
 * **API**: `?lang=fr` on the URL, the `Accept-Language` header, or `"lang": "fr"` in a `/api/chat` body. Errors (`{"error": "..."}`) come back translated.
 * Every visible word lives in `src/core/i18n.js` (UI labels, API errors, order status, urgency), so a screen cannot stay half translated. Money follows the reader's format ("1 234 MAD" in French).

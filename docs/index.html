@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pilot</title>
 <script>
-  // Language before first paint: an explicit ?lang= or the saved choice. The browser
-  // language (and the French fallback) is applied by app.js on load.
+  // Language before first paint: an explicit ?lang= or the saved choice. French is the
+  // default for every visitor; app.js applies the same rule on load.
   try {
     var q = new URLSearchParams(location.search).get('lang');
     var s = localStorage.getItem('pilot:lang');
@@ -21,9 +21,9 @@
 <header>
   <div class="brand"><span class="logo">P</span><div><b id="biz">Pilot</b><small id="mode"></small></div></div>
   <div class="controls">
-    <label><span id="bizlabel" data-i18n="app.business">Business</span> <select id="preset"></select></label>
+    <label><span id="bizlabel" data-i18n="app.business">Activité</span> <select id="preset"></select></label>
     <div class="seg" id="langseg" role="group" aria-label="Language / Langue"><button data-l="en">EN</button><button data-l="fr">FR</button></div>
-    <button id="reset" data-i18n="app.reset" data-i18n-title="app.resetTitle" title="Reset demo data">Reset</button>
+    <button id="reset" data-i18n="app.reset" data-i18n-title="app.resetTitle" title="Réinitialiser les données de démo">Réinitialiser</button>
   </div>
 </header>
 <main>
@@ -35,9 +35,9 @@
     <div id="log" aria-live="polite"></div>
     <div id="chips"></div>
     <form id="form">
-      <button type="button" id="mic" data-i18n-title="app.mic" title="Voice input">🎤</button>
-      <input id="input" autocomplete="off" data-i18n-placeholder="app.placeholder" placeholder="Ask in English or French..." aria-label="Message">
-      <button type="submit" data-i18n="app.send">Send</button>
+      <button type="button" id="mic" data-i18n-title="app.mic" title="Saisie vocale">🎤</button>
+      <input id="input" autocomplete="off" data-i18n-placeholder="app.placeholder" placeholder="Posez votre question en français ou en anglais..." aria-label="Message">
+      <button type="submit" data-i18n="app.send">Envoyer</button>
     </form>
   </section>
 </main>
